@@ -20,7 +20,11 @@ const sub = (name: string) => {
 fs.copyFileSync(path.join(root, "template.db"), path.join(dir, "test.db"));
 const osm = sub("osm");
 for (const tile of fs.readdirSync(path.join(FIXTURES, "osm")).filter((name) => name.endsWith(".json.gz"))) {
-    fs.copyFileSync(path.join(FIXTURES, "osm", tile), path.join(osm, tile));
+    const target = path.join(osm, tile);
+    fs.copyFileSync(path.join(FIXTURES, "osm", tile), target);
+    // the copy can keep the checkout time, so mark it fresh
+    const now = new Date();
+    fs.utimesSync(target, now, now);
 }
 const dem = sub("dem");
 for (const tile of DEM_TILES) fs.writeFileSync(path.join(dem, `Copernicus_DSM_COG_10_${tile}_DEM.none`), "");

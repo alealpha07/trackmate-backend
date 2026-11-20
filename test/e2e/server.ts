@@ -29,7 +29,11 @@ execFileSync(process.execPath, [path.join(BACKEND_DIR, "node_modules", "prisma",
 });
 const osm = sub("osm");
 for (const tile of fs.readdirSync(OSM_FIXTURES).filter((name) => name.endsWith(".json.gz"))) {
-    fs.copyFileSync(path.join(OSM_FIXTURES, tile), path.join(osm, tile));
+    const target = path.join(osm, tile);
+    fs.copyFileSync(path.join(OSM_FIXTURES, tile), target);
+    // the copy can keep the checkout time, so mark it fresh
+    const now = new Date();
+    fs.utimesSync(target, now, now);
 }
 const dem = sub("dem");
 fs.writeFileSync(path.join(dem, "Copernicus_DSM_COG_10_N44_00_E009_00_DEM.none"), "");
