@@ -1,7 +1,7 @@
 html, body { height: 100%; overflow: hidden; }
-#map { position: fixed; inset: 0; }
+#map { position: fixed; inset: 0 0 var(--nav-bottom) var(--nav-left); }
 
-.panel { position: absolute; z-index: 1; top: 16px; left: 16px; width: 360px; max-height: calc(100% - 32px);
+.panel { position: absolute; z-index: 1; top: 16px; left: calc(var(--nav-left) + 16px); width: 360px; max-height: calc(100% - 32px);
          display: flex; flex-direction: column; box-shadow: var(--shadow-raised); }
 .panel .app-bar { flex: none; }
 .panel-body { overflow-y: auto; padding: 16px; display: grid; gap: 16px; align-content: start; scrollbar-width: thin; }
@@ -70,9 +70,6 @@ html, body { height: 100%; overflow: hidden; }
                      font-size: .95rem; cursor: pointer; }
 .control-menu label:hover { background: var(--primary-tint); }
 .control-menu input { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--primary); }
-.control-menu .menu-links { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--divider); }
-.control-menu .menu-links a { display: block; padding: 10px 16px; color: var(--text); font-size: .95rem; text-decoration: none; }
-.control-menu .menu-links a:hover { background: var(--primary-tint); }
 
 .suggestions { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 2px); margin: 0; padding: 8px 0;
                list-style: none; max-height: 260px; overflow-y: auto; box-shadow: var(--shadow-raised); }
@@ -126,9 +123,9 @@ legend { margin: 0 0 6px; padding: 0; color: var(--muted); font-size: .8rem; }
 
 /* phones: bottom sheet */
 @media (max-width: 640px) {
-    .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 60%;
+    .panel { top: auto; left: 0; right: 0; bottom: var(--nav-bottom); width: auto; max-height: 60%;
              border-radius: var(--radius) var(--radius) 0 0; }
     .panel-body { gap: 14px; }
     .maplibregl-ctrl-bottom-right { bottom: var(--panel-height, 0px); }
-    .control-menu { max-height: calc(100vh - var(--panel-height, 0px) - 20px); }
+    .control-menu { max-height: calc(100vh - var(--nav-bottom) - var(--panel-height, 0px) - 20px); }
 }

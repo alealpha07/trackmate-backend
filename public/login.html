@@ -10,26 +10,26 @@
     <link rel="stylesheet" href="/vendor/roboto/700.css">
     <link rel="stylesheet" href="/theme.css">
     <script src="/js/theme-init.js"></script>
+    <link rel="stylesheet" href="/app.css">
 </head>
-<body class="center-page">
-    <main class="card auth">
-        <img class="logo" src="/img/icon.webp" alt="TrackMate">
-        <h1 data-i18n="login.title"></h1>
-        <p class="subtitle muted" data-i18n="login.subtitle"></p>
+<body class="auth-page">
+    <header class="app-bar"><h1 data-i18n="login.title"></h1></header>
+    <main class="auth">
+        <img class="logo" src="/img/logo.webp" alt="TrackMate">
         <form data-mode="login">
             <div>
-                <label for="username" data-i18n="auth.username"></label>
-                <input id="username" name="username" autocomplete="username" required>
+                <label class="visually-hidden" for="username" data-i18n="auth.username"></label>
+                <input id="username" name="username" autocomplete="username" data-i18n-placeholder="auth.username" required>
             </div>
             <div>
-                <label for="password" data-i18n="auth.password"></label>
-                <input id="password" name="password" type="password" autocomplete="current-password" required>
+                <label class="visually-hidden" for="password" data-i18n="auth.password"></label>
+                <input id="password" name="password" type="password" autocomplete="current-password" data-i18n-placeholder="auth.password" required>
             </div>
             <p id="error" class="error" role="alert" hidden></p>
             <button class="button" type="submit" data-i18n="login.submit"></button>
         </form>
-        <p class="switch muted"><span data-i18n="login.switch"></span> <a href="/register" data-i18n="login.switchLink"></a></p>
-        <p class="legal-links"><a data-legal="privacy" data-i18n="legal.privacy"></a> · <a data-legal="terms" data-i18n="legal.terms"></a></p>
+        <p class="switch"><a href="/register" data-i18n="login.switch"></a></p>
+        <p class="legal-links"><a data-legal="terms" data-i18n="legal.terms"></a> · <a data-legal="privacy" data-i18n="legal.privacy"></a></p>
     </main>
     <script type="module" src="/js/auth.js"></script>
 </body>

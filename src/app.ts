@@ -34,6 +34,10 @@ if (!SESSION_SECRET || SESSION_SECRET.length < MIN_SECRET_LENGTH) throw (`SESSIO
 const COOKIE_SECRET = process.env.COOKIE_SECRET;
 if (!COOKIE_SECRET || COOKIE_SECRET.length < MIN_SECRET_LENGTH) throw (`COOKIE_SECRET is required, at least ${MIN_SECRET_LENGTH} characters`);
 const TESTING = process.env.NODE_ENV === "test";
+// same as HOME in public/js/common.js
+const HOME = "/plan";
+const LOGIN_PAGES = ["/login", "/register"];
+const APP_PAGES = ["/plan", "/settings"];
 const LOCALES_DIRECTORY = path.resolve(import.meta.dirname, "..", 'locales');
 const LOCALES = fs.readdirSync(LOCALES_DIRECTORY)
     .filter(file => !fs.statSync(path.join(LOCALES_DIRECTORY, file)).isDirectory())
@@ -67,6 +71,8 @@ app.use(helmet({
             "upgrade-insecure-requests": null,
         },
     },
+    // the back arrow needs to know the previous page was ours; other sites still get nothing
+    referrerPolicy: { policy: "same-origin" },
 }));
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
@@ -85,9 +91,8 @@ app.use(cookieParser(COOKIE_SECRET));
 app.use(passport.initialize());
 app.use(passport.session());
 // decided here, so the pages never ask /auth/user and log a 401
-app.get("/login", (request, response, next) => (request.isAuthenticated() ? response.redirect("/plan") : next()));
-app.get("/register", (request, response, next) => (request.isAuthenticated() ? response.redirect("/plan") : next()));
-app.get("/plan", (request, response, next) => (request.isAuthenticated() ? next() : response.redirect("/login")));
+for (const page of LOGIN_PAGES) app.get(page, (request, response, next) => (request.isAuthenticated() ? response.redirect(HOME) : next()));
+for (const page of APP_PAGES) app.get(page, (request, response, next) => (request.isAuthenticated() ? next() : response.redirect("/login")));
 app.use(express.static(path.join(import.meta.dirname, "..", "public"), { extensions: ["html"] }));
 // served from here so browsers never contact Google Fonts or a CDN (GDPR)
 const vendor = (pkg: string) => express.static(path.join(import.meta.dirname, "..", "node_modules", pkg));
@@ -96,8 +101,7 @@ app.use("/vendor/maplibre-gl", vendor("maplibre-gl/dist"));
 app.use("/vendor/maplibre-gl/LICENSE.txt", (request, response) =>
     response.type("text/plain").sendFile(path.join(import.meta.dirname, "..", "node_modules", "maplibre-gl", "LICENSE.txt")));
 app.use("/vendor/roboto", vendor("@fontsource/roboto"));
-// the planner is the only web page for now
-app.get("/", (request, response) => response.redirect(request.isAuthenticated() ? "/plan" : "/login"));
+app.get("/", (request, response) => response.redirect(request.isAuthenticated() ? HOME : "/login"));
 app.use(apiLimit);
 
 // #endregion

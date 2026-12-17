@@ -1,0 +1,101 @@
+/* phones: bottom nav like the app; wider screens: a rail on the left */
+body.app { --nav-left: 0px; --nav-bottom: 56px; }
+@media (min-width: 641px) {
+    body.app { --nav-left: 80px; --nav-bottom: 0px; }
+}
+
+.icon { width: 24px; height: 24px; flex: none; fill: currentColor; }
+
+.app-nav { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: var(--nav-bottom); display: flex;
+           background: var(--surface); box-shadow: 0 -1px 0 var(--divider); }
+.app-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+             color: var(--muted); font-size: .75rem; font-weight: 500; text-decoration: none; }
+.app-nav a:hover { background: var(--primary-tint); }
+.app-nav a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.app-nav a[aria-current="page"] { color: var(--primary-text); }
+/* the app labels only the open tab */
+.app-nav a:not([aria-current="page"]) .label { display: none; }
+.app-nav .rail-logo { display: none; }
+@media (min-width: 641px) {
+    .app-nav { top: 0; right: auto; width: var(--nav-left); height: auto; flex-direction: column; gap: 4px;
+               padding: 8px 0; box-shadow: 1px 0 0 var(--divider); }
+    .app-nav a { flex: none; height: 64px; margin: 0 8px; border-radius: var(--radius); }
+    .app-nav a:not([aria-current="page"]) .label { display: inline; }
+    .app-nav .rail-logo { display: flex; height: 56px; margin-bottom: 8px; border-radius: var(--radius); }
+    .app-nav .rail-logo img { width: 36px; height: 36px; border-radius: var(--radius); }
+}
+
+body.app:not(.planner) { min-height: 100vh; padding: 0 0 var(--nav-bottom) var(--nav-left); }
+body.app > .app-bar { position: sticky; top: 0; z-index: 4; box-shadow: var(--shadow); }
+.app-bar h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-bar .back, .app-bar .action { display: grid; place-items: center; flex: none; width: 40px; height: 40px;
+                                   margin-left: -8px; border: 0; border-radius: 50%; background: none;
+                                   color: var(--on-app-bar); cursor: pointer; }
+.app-bar .action { margin: 0 -8px 0 0; }
+.app-bar .back:hover, .app-bar .action:hover { background: rgba(255, 255, 255, .16); }
+.app-bar .back:focus-visible, .app-bar .action:focus-visible { outline: 2px solid var(--on-app-bar); outline-offset: -2px; }
+.content { width: 100%; max-width: 640px; margin: 0 auto; padding: 16px; }
+@media (min-width: 641px) {
+    .content { padding: 24px; }
+}
+
+.button.danger { background: var(--error); color: #fff; }
+.text-button.danger { color: var(--error); }
+.text-button:disabled { color: var(--muted); cursor: default; }
+
+.settings-page { display: flex; flex-direction: column; min-height: calc(100vh - 56px - var(--nav-bottom)); }
+.settings-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.settings-list :is(a, button) { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 8px; border: 0;
+                                border-radius: var(--radius); background: none; color: var(--primary-text);
+                                font: 500 .875rem/1.4 var(--font); letter-spacing: .09em; text-transform: uppercase;
+                                text-align: left; text-decoration: none; cursor: pointer; }
+.settings-list :is(a, button):hover { background: var(--primary-tint); }
+.settings-list :is(a, button):focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.settings-list .danger { color: var(--error); }
+.settings-page .logout { width: auto; min-width: 120px; margin: auto auto 0; }
+@media (min-width: 641px) {
+    .settings-page { min-height: 0; }
+    .settings-page .logout { margin: 32px auto 0; }
+}
+
+.dialog { width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 0;
+          border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
+.dialog::backdrop { background: rgba(0, 0, 0, .4); }
+.dialog form { display: grid; gap: 16px; padding: 24px 24px 12px; }
+.dialog h2 { margin: 0; font-size: 1.25rem; font-weight: 500; }
+.dialog .message { margin: 0; color: var(--muted); }
+.dialog .error { margin: 0; }
+.dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin: 0 -12px; }
+.choices { display: grid; margin: 0 -24px; }
+.choices label { display: flex; align-items: center; gap: 16px; margin: 0; padding: 12px 24px; color: var(--text);
+                 font-size: 1rem; cursor: pointer; }
+.choices label:hover { background: var(--primary-tint); }
+.choices input { width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var(--primary); }
+.field-group { display: grid; gap: 4px; }
+.field-group label { margin: 0; }
+.field-group input[aria-invalid] { border-bottom: 2px solid var(--error); padding-bottom: 11px; }
+.field-error { margin: 0; color: var(--error); font-size: .8rem; }
+
+.toast { position: fixed; z-index: 10; left: 50%; bottom: calc(var(--nav-bottom, 0px) + 16px); transform: translateX(-50%);
+         max-width: calc(100vw - 32px); padding: 14px 16px; border-radius: var(--radius); background: #323232;
+         color: #fff; box-shadow: var(--shadow-raised); font-size: .875rem; }
+@media (min-width: 641px) {
+    .toast { left: calc(50% + var(--nav-left, 0px) / 2); }
+}
+
+.auth-page { min-height: 100vh; }
+.auth-page > .app-bar { box-shadow: var(--shadow); }
+.auth { width: 100%; max-width: 400px; margin: 0 auto; padding: 40px 24px 24px; }
+/* the app puts the logo on a white disc in dark mode */
+.auth .logo { display: block; width: 160px; height: 160px; margin: 0 auto 24px; border-radius: 50%; background: var(--logo-bg); }
+.auth form { display: grid; gap: 20px; }
+.auth input:not([type=checkbox]) { padding: 10px 4px; background: none; border-radius: 0; font-size: 1rem; }
+.auth input:not([type=checkbox]):focus { padding-bottom: 9px; }
+.auth .button { margin-top: 8px; }
+.auth .switch { margin: 24px 0 0; text-align: center; }
+.auth .switch a { text-decoration: none; }
+.auth .switch a:hover { text-decoration: underline; }
+.auth .terms { display: flex; align-items: flex-start; gap: 12px; margin: 0; color: var(--text); font-size: .9rem; }
+.auth .terms input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; padding: 0; accent-color: var(--primary); }
+.auth .legal-links { padding: 0; margin: 16px 0 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

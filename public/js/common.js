@@ -5,7 +5,10 @@ export const LANGUAGES = [
     { id: "it", name: "Italiano" },
     { id: "de", name: "Deutsch" },
 ];
+// same as HOME in src/app.ts
+export const HOME = "/plan";
 const LANGUAGE_KEY = "trackmate.language";
+const FLASH_KEY = "trackmate.flash";
 export const THEMES = ["system", "light", "dark"];
 // read before paint by theme-init.js
 const THEME_KEY = "trackmate.theme";
@@ -23,6 +26,22 @@ function store(key, value) {
         if (value) localStorage.setItem(key, value);
         else localStorage.removeItem(key);
     } catch {}
+}
+
+export function flash(text) {
+    try {
+        sessionStorage.setItem(FLASH_KEY, text);
+    } catch {}
+}
+
+export function takeFlash() {
+    try {
+        const text = sessionStorage.getItem(FLASH_KEY);
+        sessionStorage.removeItem(FLASH_KEY);
+        return text;
+    } catch {
+        return null;
+    }
 }
 
 // null follows the browser

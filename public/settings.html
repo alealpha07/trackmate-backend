@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TrackMate · Settings</title>
+    <link rel="icon" href="/img/icon.webp">
+    <link rel="stylesheet" href="/vendor/roboto/400.css">
+    <link rel="stylesheet" href="/vendor/roboto/500.css">
+    <link rel="stylesheet" href="/vendor/roboto/700.css">
+    <link rel="stylesheet" href="/theme.css">
+    <script src="/js/theme-init.js"></script>
+    <link rel="stylesheet" href="/app.css">
+</head>
+<body class="app" data-tab="profile">
+    <header class="app-bar">
+        <a class="back" href="/plan" data-back></a>
+        <h1 data-i18n="settings.title"></h1>
+    </header>
+    <main class="content settings-page">
+        <ul class="settings-list">
+            <li><a href="/credits" data-icon="info" data-i18n="settings.credits"></a></li>
+            <li><a data-legal="privacy" data-icon="privacy" data-i18n="legal.privacy"></a></li>
+            <li><a data-legal="terms" data-icon="terms" data-i18n="legal.terms"></a></li>
+            <li><button id="theme" type="button" data-icon="theme"><span class="value"></span></button></li>
+            <li><button id="language" type="button" data-icon="language"><span class="value"></span></button></li>
+            <li><button id="change-password" type="button" data-icon="lock" data-i18n="settings.changePassword"></button></li>
+            <li><a id="export" href="/user/export" download data-icon="download" data-i18n="settings.export"></a></li>
+            <li><button id="delete-account" class="danger" type="button" data-icon="delete" data-i18n="settings.deleteAccount"></button></li>
+        </ul>
+        <button id="logout" class="button logout" type="button" data-i18n="settings.logout"></button>
+    </main>
+    <script type="module" src="/js/settings.js"></script>
+</body>
+</html>

@@ -47,6 +47,11 @@ export async function logIn(page: Page) {
     expect(response.ok()).toBe(true);
 }
 
-export async function openSettings(page: Page, language: Language = "en") {
-    await page.getByRole("button", { name: STRINGS[language]["plan.settings"], exact: true }).click();
+// a user of its own, for tests that change or delete the account
+export async function newUser(page: Page, username: string) {
+    const user = { username, password: "a-long-password" };
+    const registered = await page.request.post("/auth/register", { data: { ...user, confirmPassword: user.password, acceptTerms: true } });
+    expect(registered.ok()).toBe(true);
+    expect((await page.request.post("/auth/login", { data: user })).ok()).toBe(true);
+    return user;
 }

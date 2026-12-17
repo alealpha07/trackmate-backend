@@ -27,6 +27,7 @@
     --credit: #ffffff;
     --on-credit: rgba(0, 0, 0, .75);
     --icon-filter: none;
+    --logo-bg: transparent;
     --font: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
     color-scheme: light;
 }
@@ -57,6 +58,7 @@
         --credit: #2c2c2c;
         --on-credit: rgba(255, 255, 255, .8);
         --icon-filter: invert(1);
+        --logo-bg: #ffffff;
         color-scheme: dark;
     }
 }
@@ -85,6 +87,7 @@
     --credit: #2c2c2c;
     --on-credit: rgba(255, 255, 255, .8);
     --icon-filter: invert(1);
+    --logo-bg: #ffffff;
     color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -127,20 +130,8 @@ input:focus, select:focus { outline: none; border-bottom: 2px solid var(--primar
 input:is([type=checkbox], [type=radio], [type=range]):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 ::placeholder { color: var(--muted); opacity: 1; }
 
-/* Login / register */
-.center-page { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 32px 16px; }
-.auth { width: 100%; max-width: 400px; padding: 24px; }
-.auth .logo { display: block; width: 96px; height: 96px; margin: 0 auto 16px; }
-.auth h1 { margin: 0 0 4px; color: var(--heading); font-size: 1.5rem; font-weight: 500; text-align: center; }
-.auth .subtitle { margin: 0 0 24px; text-align: center; }
-.auth form { display: grid; gap: 16px; }
-.auth .switch { margin: 20px 0 0; text-align: center; }
-.auth .switch a { font-weight: 500; text-decoration: none; }
-
-.auth .terms { display: flex; align-items: flex-start; gap: 12px; margin: 0; color: var(--text); font-size: .9rem; }
-.auth .terms input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; padding: 0; accent-color: var(--primary); }
-
 /* Credits, privacy notice, terms */
+.center-page { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 32px 16px; }
 .credits, .legal { width: 100%; max-width: 640px; padding: 24px; }
 .credits h1, .legal h1 { margin: 0 0 8px; color: var(--heading); font-size: 1.5rem; font-weight: 500; }
 .credits h2, .legal h2 { margin: 24px 0 6px; font-size: 1.05rem; font-weight: 500; }

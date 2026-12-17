@@ -1,6 +1,8 @@
-import { api, applyTranslations, legalUrl, t } from "./common.js";
+import { api, applyTranslations, HOME, legalUrl, t } from "./common.js";
+import { showFlash } from "./dialogs.js";
 
 applyTranslations();
+showFlash();
 
 const acceptText = document.getElementById("acceptText");
 if (acceptText) {
@@ -24,7 +26,7 @@ form.addEventListener("submit", async (event) => {
     try {
         if (form.dataset.mode === "register") await api("POST", "/auth/register", { ...data, acceptTerms: form.elements.acceptTerms.checked });
         await api("POST", "/auth/login", { username: data.username, password: data.password });
-        location.replace("/plan");
+        location.replace(HOME);
     } catch (err) {
         error.textContent = err.message;
         error.hidden = false;

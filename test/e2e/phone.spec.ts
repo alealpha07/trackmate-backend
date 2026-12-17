@@ -1,16 +1,19 @@
-import { expect, logIn, openSettings, test } from "./fixtures.js";
+import { expect, logIn, STRINGS, test } from "./fixtures.js";
 
 test.beforeEach(async ({ page }) => {
     await logIn(page);
     await page.goto("/plan");
 });
 
-test("the panel is a bottom sheet, the map credits sit on it", async ({ page }) => {
+test("the panel is a bottom sheet on the nav, the map credits sit on it", async ({ page }) => {
     const viewport = page.viewportSize()!;
+    const nav = (await page.getByRole("navigation", { name: STRINGS.en["nav.label"] }).boundingBox())!;
+    expect(nav.width).toBe(viewport.width);
+    expect(nav.y + nav.height).toBeCloseTo(viewport.height, 0);
     const panel = (await page.locator(".panel").boundingBox())!;
     expect(panel.x).toBe(0);
     expect(panel.width).toBe(viewport.width);
-    expect(panel.y + panel.height).toBeCloseTo(viewport.height, 0);
+    expect(panel.y + panel.height).toBeCloseTo(nav.y, 0);
     expect(panel.height).toBeLessThanOrEqual(viewport.height * 0.6 + 1);
 
     const credits = (await page.locator(".maplibregl-ctrl-bottom-right").boundingBox())!;
@@ -18,7 +21,7 @@ test("the panel is a bottom sheet, the map credits sit on it", async ({ page }) 
 });
 
 test("an open menu stays on top of the credits and the panel", async ({ page }) => {
-    await openSettings(page);
+    await page.getByRole("button", { name: STRINGS.en["plan.mapStyle"], exact: true }).click();
     const menu = page.locator(".control-menu:visible");
     await expect(menu).toBeVisible();
     const box = (await menu.boundingBox())!;

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, logIn, openSettings, STRINGS, test } from "./fixtures.js";
+import { expect, logIn, STRINGS, test } from "./fixtures.js";
 
 const en = STRINGS.en;
 // inside the fixture tiles
@@ -101,25 +101,6 @@ test("the detour slider sets maxDetour", async ({ page }) => {
     await slider.fill("4");
     await expect(shown).toHaveText(en["plan.noLimit"]);
     expect(await planAndWait(page)).not.toHaveProperty("maxDetour");
-});
-
-test("the settings menu links the privacy notice and terms", async ({ page }) => {
-    await openSettings(page);
-    const links = page.locator(".control-menu .menu-links a");
-    await expect(links).toHaveText([en["legal.privacy"], en["legal.terms"]]);
-    await expect(links.nth(0)).toHaveAttribute("href", "/privacy?lang=en");
-    await expect(links.nth(1)).toHaveAttribute("href", "/terms?lang=en");
-
-    const popup = page.waitForEvent("popup");
-    await links.nth(1).click();
-    await expect((await popup).getByRole("heading", { level: 1, name: en["legal.terms"] })).toBeVisible();
-});
-
-test("logout goes back to the login page", async ({ page }) => {
-    await page.locator("#logout").click();
-    await expect(page).toHaveURL(/\/login$/);
-    await page.goto("/plan");
-    await expect(page).toHaveURL(/\/login$/);
 });
 
 test("the keyboard picks a suggestion and Tab moves on to the next field", async ({ page }) => {

@@ -1,10 +1,9 @@
 import * as maplibregl from "/vendor/maplibre-gl/maplibre-gl.mjs";
-import {
-    api, apiStream, applyTranslations, legalUrl, t, LANGUAGE, LANGUAGES, THEMES, savedLanguage, saveLanguage, savedTheme,
-    saveTheme, isDarkTheme, onSystemThemeChange,
-} from "./common.js";
+import { api, apiStream, applyTranslations, t, LANGUAGE, isDarkTheme, onSystemThemeChange } from "./common.js";
+import { initShell } from "./shell.js";
 
 applyTranslations();
+initShell();
 
 const DEFAULT_CENTER = [10.3279, 44.8015]; // Parma
 const DEFAULT_ZOOM = 13;
@@ -34,9 +33,7 @@ const MAP_STYLES = [
 ];
 const MAP_STYLE_KEY = "trackmate.mapStyle";
 const AUTO_STYLES = { light: "outdoors", dark: "alidade_smooth_dark" };
-const THEME_LABELS = { system: "plan.themeSystem", light: "plan.themeLight", dark: "plan.themeDark" };
 // same icons as the app
-const SETTINGS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94c0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z"/></svg>';
 const LAYERS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg>';
 const LOCATION_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>';
 const COMPASS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="north" d="M12 2.5 15.5 12h-7z"/><path class="south" d="M12 21.5 15.5 12h-7z"/><circle class="pivot" cx="12" cy="12" r="1.3"/></svg>';
@@ -122,12 +119,11 @@ class ButtonControl {
 
 // a map button that opens a card of radio groups
 class MenuControl {
-    constructor(className, label, icon, groups, links = []) {
+    constructor(className, label, icon, groups) {
         this.className = className;
         this.label = label;
         this.icon = icon;
         this.groups = groups;
-        this.links = links;
     }
 
     onAdd() {
@@ -165,18 +161,6 @@ class MenuControl {
             }
             menu.append(fieldset);
         }
-        if (this.links.length > 0) {
-            const nav = document.createElement("nav");
-            nav.className = "menu-links";
-            for (const link of this.links) {
-                const a = document.createElement("a");
-                a.href = link.href;
-                a.target = "_blank";
-                a.textContent = link.label;
-                nav.append(a);
-            }
-            menu.append(nav);
-        }
 
         const toggle = (open) => {
             menu.hidden = !open;
@@ -199,33 +183,6 @@ class MenuControl {
 
     onRemove() {}
 }
-
-map.addControl(new MenuControl("settings", t("plan.settings"), SETTINGS_ICON, [
-    {
-        name: "theme",
-        title: t("plan.theme"),
-        options: THEMES.map((theme) => ({ id: theme, label: t(THEME_LABELS[theme]) })),
-        current: savedTheme(),
-        onChange: (theme) => {
-            saveTheme(theme);
-            updateBasemap();
-        },
-    },
-    {
-        name: "language",
-        title: t("plan.language"),
-        options: [{ id: "system", label: t("plan.languageSystem") }, ...LANGUAGES.map(({ id, name }) => ({ id, label: name }))],
-        current: savedLanguage() ?? "system",
-        onChange: (id) => {
-            saveLanguage(id === "system" ? null : id);
-            // every string is rendered once, so start over in the new language
-            location.reload();
-        },
-    },
-], [
-    { href: legalUrl("privacy"), label: t("legal.privacy") },
-    { href: legalUrl("terms"), label: t("legal.terms") },
-]), "top-right");
 
 // compass only shows when the map is rotated or tilted
 const compass = new ButtonControl("compass", t("plan.north"), COMPASS_ICON, () => map.easeTo({ bearing: 0, pitch: 0 }));
@@ -603,7 +560,7 @@ function connectorLines(route) {
 function fitPadding() {
     const panel = document.querySelector(".panel").getBoundingClientRect();
     if (innerWidth <= 640) return { top: 60, right: 40, left: 40, bottom: panel.height + 40 };
-    return { top: 60, right: 60, bottom: 60, left: panel.right + 40 };
+    return { top: 60, right: 60, bottom: 60, left: panel.right - map.getContainer().getBoundingClientRect().left + 40 };
 }
 
 // #region place search
@@ -865,11 +822,6 @@ saveButton.addEventListener("click", async () => {
     } finally {
         saveButton.disabled = false;
     }
-});
-
-document.getElementById("logout").addEventListener("click", async () => {
-    await api("POST", "/auth/logout").catch(() => {});
-    location.replace("/login");
 });
 
 navigator.geolocation?.getCurrentPosition(

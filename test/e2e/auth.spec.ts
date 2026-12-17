@@ -7,7 +7,8 @@ test("logged out, / goes to the login page", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.locator("h1")).toHaveText(en["login.title"]);
-    await expect(page.locator(".legal-links a")).toHaveText([en["legal.privacy"], en["legal.terms"]]);
+    await expect(page.locator(".legal-links a")).toHaveText([en["legal.terms"], en["legal.privacy"]]);
+    await expect(page.locator("#username")).toHaveAccessibleName(en["auth.username"]);
 });
 
 test("a wrong password shows the server's message, the right one opens the planner", async ({ page }) => {

@@ -115,6 +115,7 @@ describe("headers and the front door", () => {
         expect(csp).toContain("connect-src 'self' https://tiles.stadiamaps.com");
         expect(csp).not.toContain("upgrade-insecure-requests");
         expect(response.headers["x-content-type-options"]).toBe("nosniff");
+        expect(response.headers["referrer-policy"]).toBe("same-origin");
         expect(response.headers["x-powered-by"]).toBeUndefined();
     });
 
@@ -133,10 +134,14 @@ describe("headers and the front door", () => {
     });
 
     test("the pages send each other's visitors on, so they never ask /auth/user", async () => {
-        await client(app).get("/plan").redirects(0).expect(302).expect("Location", "/login");
+        for (const page of ["/plan", "/settings"]) {
+            await client(app).get(page).redirects(0).expect(302).expect("Location", "/login");
+        }
         await client(app).get("/register").expect(200).expect("Content-Type", /^text\/html/);
         const { agent } = await signIn(app, "returning");
-        await agent.get("/plan").expect(200).expect("Content-Type", /^text\/html/);
+        for (const page of ["/plan", "/settings"]) {
+            await agent.get(page).expect(200).expect("Content-Type", /^text\/html/);
+        }
         for (const page of ["/login", "/register"]) {
             await agent.get(page).redirects(0).expect(302).expect("Location", "/plan");
         }
