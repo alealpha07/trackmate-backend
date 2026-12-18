@@ -39,7 +39,7 @@ test("the friends tab shows friends' posts and stays in the URL", async ({ page,
     const card = page.getByRole("article", { name: "Canal ride" });
     await expect(card).toBeVisible();
     await expect(card.getByRole("link", { name: "pal" })).toHaveAttribute("href", `/profile?id=${pal.id}`);
-    await expect(card.getByRole("button", { name: en["post.navigate"] })).toBeDisabled();
+    await expect(card.getByRole("link", { name: en["post.navigate"] })).toHaveAttribute("href", /^\/track-view\?id=\d+$/);
 
     const like = card.getByRole("button", { name: en["post.like"] });
     await like.click();

@@ -38,7 +38,7 @@ const TESTING = process.env.NODE_ENV === "test";
 const HOME = "/home";
 const LOGIN_PAGES = ["/login", "/register"];
 // /find, because /search is the search API
-const APP_PAGES = ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/friends", "/bookmarks", "/new-post"];
+const APP_PAGES = ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/friends", "/bookmarks", "/new-post", "/saved-tracks", "/travels", "/track-view"];
 const LOCALES_DIRECTORY = path.resolve(import.meta.dirname, "..", 'locales');
 const LOCALES = fs.readdirSync(LOCALES_DIRECTORY)
     .filter(file => !fs.statSync(path.join(LOCALES_DIRECTORY, file)).isDirectory())

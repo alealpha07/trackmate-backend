@@ -1,6 +1,7 @@
 import { api, currentUser, t, tn } from "./common.js";
 import { openDialog, showModal, textField, toast } from "./dialogs.js";
 import { ICONS } from "./icons.js";
+import { trackUrl } from "./tracks.js";
 
 // same limits as the server
 const MAX_TITLE_LENGTH = 100;
@@ -90,9 +91,11 @@ export function postCard(post, { headingLevel = 2 } = {}) {
     const actions = element("div", "post-actions");
     const like = iconButton("like", t("post.like"), "");
     const save = iconButton("save", t("post.save"), "");
-    // the track page comes with saved tracks
-    const travel = iconButton("travel", t("post.navigate"), ICONS.navigate);
-    travel.disabled = true;
+    const travel = element("a", "post-action travel");
+    travel.href = trackUrl(post.trackId);
+    travel.title = t("post.navigate");
+    travel.setAttribute("aria-label", t("post.navigate"));
+    travel.innerHTML = ICONS.navigate;
     const shareButton = iconButton("share", t("post.share"), ICONS.share);
     actions.append(like, travel, element("span", "spacer"), shareButton, save);
     const likes = element("p", "likes");
@@ -166,7 +169,7 @@ export function postGrid(posts, onOpen) {
 function editPost(post, onChanged) {
     const title = textField({ label: t("post.titleHint"), value: post.title, maxLength: MAX_TITLE_LENGTH });
     const description = textField({
-        label: t("post.descriptionHint"), value: post.description, multiline: true, required: false, maxLength: MAX_DESCRIPTION_LENGTH,
+        label: t("post.descriptionHint"), value: post.description, multiline: true, maxLength: MAX_DESCRIPTION_LENGTH,
     });
     openDialog({
         title: t("post.editTitle"),

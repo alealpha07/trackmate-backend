@@ -1,5 +1,4 @@
 import { api, applyTranslations } from "./common.js";
-import { showFlash } from "./dialogs.js";
 import { openPostById, postCard } from "./post.js";
 import { initShell } from "./shell.js";
 
@@ -9,7 +8,6 @@ const FEEDS = { trending: "/post/trending", friends: "/post/friends" };
 
 applyTranslations();
 initShell();
-showFlash();
 
 const main = document.getElementById("feed");
 const list = document.getElementById("posts");

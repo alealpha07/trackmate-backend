@@ -25,7 +25,7 @@ body.app { --nav-left: 0px; --nav-bottom: 56px; }
     .app-nav .rail-logo img { width: 36px; height: 36px; border-radius: var(--radius); }
 }
 
-body.app:not(.planner) { min-height: 100vh; padding: 0 0 var(--nav-bottom) var(--nav-left); }
+body.app:not(.map-page) { min-height: 100vh; padding: 0 0 var(--nav-bottom) var(--nav-left); }
 body.app > .app-bar { position: sticky; top: 0; z-index: 4; box-shadow: var(--shadow); }
 .app-bar h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-bar .back, .app-bar .action { display: grid; place-items: center; flex: none; width: 40px; height: 40px;
@@ -187,7 +187,6 @@ textarea:focus { outline: none; border-bottom: 2px solid var(--primary); padding
 .post-action:disabled:hover { background: none; }
 /* the app's teal square */
 .post-action.travel .icon { width: 26px; height: 26px; padding: 3px; border-radius: 2px; background: var(--primary); color: var(--on-primary); }
-.post-action.travel:disabled .icon { opacity: .5; }
 .profile #new-post { margin-top: 8px; }
 
 .feed-tabs { position: sticky; z-index: 3; top: 56px; display: flex; padding: 0 max(0px, (100% - 640px) / 2); background: var(--surface); box-shadow: inset 0 -1px 0 var(--divider); }
@@ -219,3 +218,20 @@ textarea:focus { outline: none; border-bottom: 2px solid var(--primary); padding
 .new-post form { display: grid; gap: 20px; }
 .new-post .images { display: grid; justify-items: center; gap: 12px; }
 .new-post .preview { width: min(100%, 320px); aspect-ratio: 1; background: var(--divider); }
+
+.track-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.track-item { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; }
+.track-item + .track-item { border-top: 1px solid var(--divider); }
+.track-item h2 { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 1.1rem; font-weight: 700; }
+.track-item h2 .icon { align-self: start; margin-top: 1px; }
+.track-lines { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; }
+.track-lines p { margin: 0; }
+.track-actions { display: flex; align-items: flex-start; gap: 8px; }
+.icon-button.round { width: 40px; height: 40px; }
+.icon-button.round .icon { width: 22px; height: 22px; }
+/* the app's teal square with the white arrow */
+.travel-link { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 2px;
+               background: var(--primary); color: var(--on-primary); cursor: pointer; }
+.travel-link:hover { background: var(--primary-dark); }
+.travel-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.travel-link:disabled { opacity: .4; cursor: default; }

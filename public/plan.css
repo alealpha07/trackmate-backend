@@ -1,17 +1,19 @@
-html, body { height: 100%; overflow: hidden; }
-body.app > .page-bar { position: fixed; z-index: 2; top: 0; left: var(--nav-left); right: 0; box-shadow: var(--shadow); }
-#map { position: fixed; inset: 56px 0 var(--nav-bottom) var(--nav-left); }
 
+/* planner pins are draggable */
+.map-pin { cursor: grab; }
 .panel { position: absolute; z-index: 1; top: 72px; left: calc(var(--nav-left) + 16px); width: 360px; max-height: calc(100% - 88px);
          display: flex; flex-direction: column; box-shadow: var(--shadow-raised); }
 .panel .app-bar { flex: none; }
 .panel .app-bar h2 { flex: 1; margin: 0; font-size: 1.25rem; font-weight: 500; }
 .app-bar .action { border: 0; background: none; color: inherit; cursor: pointer; }
-.map-button { position: absolute; z-index: 1; bottom: calc(var(--nav-bottom) + 40px); left: calc(50% + var(--nav-left) / 2);
-              transform: translateX(-50%); display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 20px;
+/* stacked like the app's buttons, the same width */
+.map-buttons { position: absolute; z-index: 1; bottom: calc(var(--nav-bottom) + 40px); left: calc(50% + var(--nav-left) / 2);
+               transform: translateX(-50%); display: grid; gap: 8px; }
+.map-buttons[hidden] { display: none; }
+.map-button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 20px;
               border: 1px solid var(--divider); border-radius: var(--radius); background: var(--control); color: var(--primary-text);
               box-shadow: var(--shadow-raised); font: 500 .875rem/1 var(--font); letter-spacing: .06em; text-transform: uppercase;
-              cursor: pointer; }
+              text-decoration: none; cursor: pointer; }
 .map-button:hover { background: var(--control-hover); }
 .map-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .map-button .icon { width: 20px; height: 20px; }
@@ -35,52 +37,7 @@ body.app > .page-bar { position: fixed; z-index: 2; top: 0; left: var(--nav-left
 .hint { margin: 0; font-size: .8rem; }
 .hint.error { color: var(--error); font-weight: 500; }
 
-.map-pin { display: grid; place-items: center; width: 30px; height: 30px; border: 2.5px solid #fff; border-radius: 50%;
-           background: var(--map-accent); color: #fff; font: 700 .85rem/1 var(--font);
-           box-shadow: 0 1px 4px rgba(0, 0, 0, .4); cursor: grab; }
 
-.maplibregl-ctrl-top-right .maplibregl-ctrl-group { display: grid; gap: 12px; background: none; box-shadow: none; }
-/* override maplibre corner and focus styles */
-.maplibregl-ctrl-top-right .maplibregl-ctrl-group button,
-.maplibregl-ctrl-top-right .maplibregl-ctrl-group button:is(:first-child, :last-child, :only-child, :focus) {
-    width: 40px; height: 40px; border: 0; border-radius: 50%; background-color: var(--control); box-shadow: var(--shadow-raised); }
-.maplibregl-ctrl-top-right .maplibregl-ctrl-group button:not(:disabled):hover { background-color: var(--control-hover); }
-.maplibregl-ctrl-top-right .maplibregl-ctrl-group button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib, .stadia-credit { clear: none; }
-.maplibregl-ctrl-bottom-right .stadia-credit { margin-top: 10px; }
-.stadia-credit { min-height: 20px; padding: 2px 8px; border-radius: 12px; background: var(--credit); color: var(--on-credit);
-                 font: 12px/20px var(--font); }
-.stadia-credit a { color: inherit; text-decoration: none; }
-.maplibregl-ctrl-attrib.maplibregl-compact { background-color: var(--credit); color: var(--on-credit); }
-.maplibregl-ctrl-attrib a { color: inherit; }
-/* maplibre draws the info icon black */
-.maplibregl-ctrl-attrib-button { filter: var(--icon-filter); }
-.stadia-credit a:hover { text-decoration: underline; }
-.maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: var(--icon-filter); }
-.compass svg, .locate svg { width: 22px; height: 22px; }
-.locate svg { fill: var(--control-icon); }
-.compass .north { fill: var(--map-accent); }
-.compass .south { fill: #9e9e9e; }
-.compass .pivot { fill: #fff; }
-.compass button, .locate button { display: grid; place-items: center; }
-.my-location { width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; background: var(--map-accent);
-               box-shadow: 0 0 0 6px rgba(98, 0, 238, .18), 0 1px 4px rgba(0, 0, 0, .4); pointer-events: none; }
-.menu-control { position: relative; }
-/* open menus cover the credits below */
-.maplibregl-ctrl-top-right { z-index: 3; }
-.menu-control > button { display: grid; place-items: center; }
-.menu-control svg { width: 22px; height: 22px; fill: var(--control-icon); }
-.control-menu { position: absolute; top: 0; right: 52px; width: 180px; max-height: calc(100vh - 76px); overflow-y: auto;
-               padding: 8px 0; box-shadow: var(--shadow-raised); }
-.control-menu fieldset { margin: 0; padding: 0; border: 0; }
-.control-menu fieldset + fieldset { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--divider); }
-/* a floated legend leaves the fieldset border */
-.control-menu legend { float: left; width: 100%; padding: 8px 16px; color: var(--muted); font-size: .8rem; }
-.control-menu legend + label { clear: both; }
-.control-menu label { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 16px; color: var(--text);
-                     font-size: .95rem; cursor: pointer; }
-.control-menu label:hover { background: var(--primary-tint); }
-.control-menu input { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--primary); }
 
 .suggestions { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 2px); margin: 0; padding: 8px 0;
                list-style: none; max-height: 260px; overflow-y: auto; box-shadow: var(--shadow-raised); }
@@ -134,6 +91,4 @@ legend { margin: 0 0 6px; padding: 0; color: var(--muted); font-size: .8rem; }
     .panel { top: auto; left: 0; right: 0; bottom: var(--nav-bottom); width: auto; max-height: 60%;
              border-radius: var(--radius) var(--radius) 0 0; }
     .panel-body { gap: 14px; }
-    .maplibregl-ctrl-bottom-right { bottom: var(--panel-height, 0px); }
-    .control-menu { max-height: calc(100vh - 56px - var(--nav-bottom) - var(--panel-height, 0px) - 20px); }
 }

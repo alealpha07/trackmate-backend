@@ -1,4 +1,5 @@
 import { HOME, t } from "./common.js";
+import { showFlash } from "./dialogs.js";
 import { ICONS } from "./icons.js";
 
 // a tab joins the nav once its page exists
@@ -55,4 +56,6 @@ function setUpBackLinks() {
 export function initShell() {
     buildNav();
     setUpBackLinks();
+    // also when back restores the page from the cache, where a leaving page put its message
+    addEventListener("pageshow", showFlash);
 }

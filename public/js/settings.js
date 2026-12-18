@@ -1,7 +1,7 @@
 import {
     api, applyTranslations, flash, t, LANGUAGES, THEMES, savedLanguage, saveLanguage, savedTheme, saveTheme,
 } from "./common.js";
-import { chooseOption, openDialog, setFieldError, showFlash, textField, toast } from "./dialogs.js";
+import { chooseOption, openDialog, setFieldError, textField, toast } from "./dialogs.js";
 import { ICONS } from "./icons.js";
 import { initShell } from "./shell.js";
 
@@ -11,7 +11,6 @@ const THEME_LABELS = { system: "settings.systemDefault", light: "settings.themeL
 
 applyTranslations();
 initShell();
-showFlash();
 
 // after the translations, which replace the text
 for (const item of document.querySelectorAll("[data-icon]")) item.insertAdjacentHTML("afterbegin", ICONS[item.dataset.icon]);

@@ -23,7 +23,7 @@ const MOUNTS: [Router, string][] = [
 // a new route goes in one of these two lists
 const PUBLIC = [
     "GET /", "GET /login", "GET /register", "GET /home", "GET /find", "GET /plan", "GET /settings", "GET /profile",
-    "GET /edit-profile", "GET /friends", "GET /bookmarks", "GET /new-post", "GET /privacy", "GET /terms", "GET /.well-known/assetlinks.json",
+    "GET /edit-profile", "GET /friends", "GET /bookmarks", "GET /new-post", "GET /saved-tracks", "GET /travels", "GET /track-view", "GET /privacy", "GET /terms", "GET /.well-known/assetlinks.json",
     "GET /p/:id", "GET /p/:id/image",
     "POST /auth/register", "POST /auth/login", "POST /auth/logout",
 ];

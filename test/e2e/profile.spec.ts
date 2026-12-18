@@ -131,6 +131,12 @@ test("your own post: edit and delete from its dialog", async ({ page }) => {
     await dialog(page).getByRole("button", { name: en["dialog.edit"] }).click();
     await expect(dialog(page)).toContainText(en["post.editMessage"].replace("{0}", "Old title"));
     await dialog(page).getByLabel(en["post.titleHint"]).fill("New title");
+    // the server needs a description
+    const description = dialog(page).getByLabel(en["post.descriptionHint"]);
+    await description.fill("");
+    await dialog(page).getByRole("button", { name: en["dialog.confirm"] }).click();
+    await expect(description).toHaveJSProperty("validity.valueMissing", true);
+    await description.fill("Still flat");
     await dialog(page).getByRole("button", { name: en["dialog.confirm"] }).click();
     await expect(page.getByRole("button", { name: "New title" })).toBeVisible();
 

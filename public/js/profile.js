@@ -1,5 +1,5 @@
 import { api, applyTranslations, currentUser, formatNumber, t, tn } from "./common.js";
-import { showFlash, toast } from "./dialogs.js";
+import { toast } from "./dialogs.js";
 import { ICONS } from "./icons.js";
 import { avatar, openPost, postGrid } from "./post.js";
 import { initShell } from "./shell.js";
@@ -10,7 +10,7 @@ if (requestedId) delete document.body.dataset.tab;
 
 applyTranslations();
 initShell();
-showFlash();
+document.getElementById("travels").innerHTML = ICONS.history;
 document.getElementById("bookmarks").innerHTML = ICONS.bookmark;
 document.getElementById("settings").innerHTML = ICONS.settings;
 

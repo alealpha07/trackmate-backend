@@ -82,3 +82,26 @@ export async function createPost(api: APIRequestContext, title: string, descript
     }
     return post.id as number;
 }
+
+// inside the planner's fixture tiles
+export const TRACK_POINTS = [
+    { lat: 44.7815, lng: 9.846 },
+    { lat: 44.7815, lng: 9.851 },
+    { lat: 44.7815, lng: 9.856 },
+];
+
+export async function createTrack(api: APIRequestContext, name: string, { vehicle = "bicycle", points = TRACK_POINTS } = {}) {
+    const { id } = await (await api.post("/track", { data: { name, vehicle } })).json();
+    const track = points.map((point, i) => ({ ...point, timestamp: i * 1000 }));
+    const uploaded = await api.post(`/track/file?id=${id}`, {
+        multipart: { file: { name: "track.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ track })) } },
+    });
+    expect(uploaded.ok()).toBe(true);
+    return id as number;
+}
+
+export async function createTravel(api: APIRequestContext, trackId: number, time: number, maxSpeed: number, averageSpeed: number) {
+    const response = await api.post("/track/travel", { data: { id: trackId, time, maxSpeed, averageSpeed, distance: 0.8 } });
+    expect(response.ok()).toBe(true);
+    return (await response.json()).id as number;
+}
