@@ -167,10 +167,13 @@ test("buttons and the slider have names in the page language", async ({ page }) 
 const tileAtZoom = (zoom: RegExp) => (request: { url(): string }) =>
     new RegExp(`^https://tiles\\.stadiamaps\\.com/tiles/[^/]+/${zoom.source}/`).test(request.url());
 
-test("without a location the map shows the whole world", async ({ page }) => {
-    const world = page.waitForRequest(tileAtZoom(/1/));
+test("without a location the map shows the whole world, once", async ({ page }) => {
     await page.reload();
-    await world;
+    await expect(page.getByRole("button", { name: en["map.zoomOut"] })).toBeDisabled();
+    await page.getByRole("button", { name: en["map.zoomIn"] }).click();
+    await expect(page.getByRole("button", { name: en["map.zoomOut"] })).toBeEnabled();
+    await page.getByRole("button", { name: en["map.zoomOut"] }).click();
+    await expect(page.getByRole("button", { name: en["map.zoomOut"] })).toBeDisabled();
     await expect(page.locator("#start-input")).toHaveValue("");
 });
 
@@ -178,10 +181,8 @@ test.describe("with the location allowed", () => {
     test.use({ geolocation: { latitude: 44.7815, longitude: 9.846 }, permissions: ["geolocation"] });
 
     test("the map starts on the whole world, then flies in and starts from there", async ({ page }) => {
-        const world = page.waitForRequest(tileAtZoom(/1/));
         const close = page.waitForRequest(tileAtZoom(/15/));
         await page.reload();
-        await world;
         await close;
         await expect(page.locator("#start-input")).toHaveValue(en["plan.myLocation"]);
     });

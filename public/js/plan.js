@@ -8,7 +8,12 @@ initShell();
 
 // the whole world until the location comes, then the map flies in
 const WORLD_CENTER = [0, 20];
-const WORLD_ZOOM = 0;
+const WORLD_TILE_SIZE = 512;
+// the lowest zoom where one world fills the map, so it never shows twice side by side
+function worldZoom() {
+    const container = document.getElementById("map");
+    return Math.max(0, Math.log2(Math.max(container.clientWidth, container.clientHeight) / WORLD_TILE_SIZE));
+}
 const SEARCH_MIN_CHARS = 3;
 const SEARCH_DEBOUNCE_MS = 300;
 // same limit as the server
@@ -69,7 +74,9 @@ function cssVar(name) {
 const map = new maplibregl.Map({
     container: "map",
     center: WORLD_CENTER,
-    zoom: WORLD_ZOOM,
+    zoom: worldZoom(),
+    minZoom: worldZoom(),
+    renderWorldCopies: false,
     attributionControl: { compact: true },
     locale: {
         "NavigationControl.ZoomIn": t("map.zoomIn"),
@@ -259,6 +266,8 @@ function collapseAttribution() {
 }
 const collapseTimer = setTimeout(collapseAttribution, ATTRIBUTION_COLLAPSE_MS);
 map.getCanvasContainer().addEventListener("pointerdown", collapseAttribution);
+
+map.on("resize", () => map.setMinZoom(worldZoom()));
 
 // on phones the panel is a bottom sheet, the credits ride on top of it
 const panel = document.getElementById("planner");
