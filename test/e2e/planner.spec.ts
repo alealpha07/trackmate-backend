@@ -161,3 +161,27 @@ test("buttons and the slider have names in the page language", async ({ page }) 
     await expect(stop.locator(".remove")).toHaveAttribute("aria-label", en["plan.removeStop"]);
     await expect(stop.locator("input")).toHaveAccessibleName(/1/);
 });
+
+// 256 px raster tiles load one level deeper than the map's zoom
+const tileAtZoom = (zoom: RegExp) => (request: { url(): string }) =>
+    new RegExp(`^https://tiles\\.stadiamaps\\.com/tiles/[^/]+/${zoom.source}/`).test(request.url());
+
+test("without a location the map shows the whole world", async ({ page }) => {
+    const world = page.waitForRequest(tileAtZoom(/1/));
+    await page.reload();
+    await world;
+    await expect(page.locator("#start-input")).toHaveValue("");
+});
+
+test.describe("with the location allowed", () => {
+    test.use({ geolocation: { latitude: 44.7815, longitude: 9.846 }, permissions: ["geolocation"] });
+
+    test("the map starts on the whole world, then flies in and starts from there", async ({ page }) => {
+        const world = page.waitForRequest(tileAtZoom(/1/));
+        const close = page.waitForRequest(tileAtZoom(/15/));
+        await page.reload();
+        await world;
+        await close;
+        await expect(page.locator("#start-input")).toHaveValue(en["plan.myLocation"]);
+    });
+});

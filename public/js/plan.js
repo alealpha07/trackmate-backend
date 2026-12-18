@@ -5,8 +5,9 @@ import { initShell } from "./shell.js";
 applyTranslations();
 initShell();
 
-const DEFAULT_CENTER = [10.3279, 44.8015]; // Parma
-const DEFAULT_ZOOM = 13;
+// the whole world until the location comes, then the map flies in
+const WORLD_CENTER = [0, 20];
+const WORLD_ZOOM = 0;
 const SEARCH_MIN_CHARS = 3;
 const SEARCH_DEBOUNCE_MS = 300;
 // same limit as the server
@@ -66,8 +67,8 @@ function cssVar(name) {
 
 const map = new maplibregl.Map({
     container: "map",
-    center: DEFAULT_CENTER,
-    zoom: DEFAULT_ZOOM,
+    center: WORLD_CENTER,
+    zoom: WORLD_ZOOM,
     attributionControl: { compact: true },
     locale: {
         "NavigationControl.ZoomIn": t("map.zoomIn"),
@@ -829,7 +830,7 @@ navigator.geolocation?.getCurrentPosition(
         showMyLocation(position);
         if (rows[0].point) return;
         const here = { lat: position.coords.latitude, lng: position.coords.longitude, label: t("plan.myLocation") };
-        map.jumpTo({ center: [here.lng, here.lat], zoom: 14 });
+        map.flyTo({ center: [here.lng, here.lat], zoom: 14 });
         setPoint(rows[0], here);
         if (activeRow === rows[0]) activeRow = firstEmptyRow() ?? rows[0];
     },
