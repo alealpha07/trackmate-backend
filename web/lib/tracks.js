@@ -30,12 +30,12 @@ export function formatDate(value) {
     return new Intl.DateTimeFormat(LANGUAGE === "en" ? "en-GB" : LANGUAGE, { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(value));
 }
 
-export function classVehicles(vehicle) {
+function classVehicles(vehicle) {
     const vehicles = VEHICLE_CLASSES.find((group) => group.includes(vehicle)) ?? [vehicle];
     return [vehicle, ...vehicles.filter((other) => other !== vehicle)];
 }
 
-export function vehicleClassLabel(vehicle) {
+function vehicleClassLabel(vehicle) {
     const names = classVehicles(vehicle).map((id) => t(`vehicle.${id}`));
     return names.length === 2 ? t("vehicle.or", ...names) : names[0];
 }

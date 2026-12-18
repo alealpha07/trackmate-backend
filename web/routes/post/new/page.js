@@ -1,6 +1,7 @@
 import { api, compressImage, flash, t } from "/web/lib/common.js";
 import { imageCarousel } from "/web/lib/components/image-carousel/image-carousel.js";
 import { loadPage, showError } from "/web/lib/status.js";
+import { PROFILE } from "/web/lib/urls.js";
 
 // a post without images is a draft the server drops on the next one
 const MAX_IMAGES = 10;
@@ -65,7 +66,7 @@ form.addEventListener("submit", async (event) => {
         });
         const failed = await upload(id);
         flash(t(failed ? "post.imageFailed" : "post.created"));
-        location.href = "/web/profile";
+        location.href = PROFILE;
     } catch (err) {
         showError(err.message);
         create.disabled = false;

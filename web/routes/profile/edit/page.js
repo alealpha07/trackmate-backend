@@ -3,6 +3,7 @@ import { avatar } from "/web/lib/components/user-avatar/user-avatar.js";
 import { toast } from "/web/lib/dialogs.js";
 import { ICONS } from "/web/lib/icons.js";
 import { loadPage, showError } from "/web/lib/status.js";
+import { PROFILE } from "/web/lib/urls.js";
 
 const form = document.getElementById("form");
 const photoInput = document.getElementById("photo");
@@ -87,7 +88,7 @@ form.addEventListener("submit", async (event) => {
         await api("PUT", "/user", { bio: form.elements.bio.value.trim() });
         await api("PUT", "/user/vehicles", { vehicles });
         flash(t("profile.updated"));
-        location.href = "/web/profile";
+        location.href = PROFILE;
     } catch (err) {
         showError(err.message);
         save.disabled = false;

@@ -1,6 +1,7 @@
 import { api, flash, LANGUAGES, savedLanguage, savedTheme, saveLanguage, saveTheme, t, THEMES } from "/web/lib/common.js";
 import { chooseOption, openDialog, setFieldError, textField, toast } from "/web/lib/dialogs.js";
 import { ICONS } from "/web/lib/icons.js";
+import { LOGIN } from "/web/lib/urls.js";
 
 // same rule as the server and the app
 const MIN_PASSWORD_LENGTH = 8;
@@ -96,12 +97,12 @@ document.getElementById("delete-account").addEventListener("click", () => {
                 return false;
             }
             flash(t("deleteAccount.done"));
-            location.replace("/login");
+            location.replace(LOGIN);
         },
     });
 });
 
 document.getElementById("logout").addEventListener("click", async () => {
     await api("POST", "/auth/logout").catch(() => {});
-    location.replace("/login");
+    location.replace(LOGIN);
 });

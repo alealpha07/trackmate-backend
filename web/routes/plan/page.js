@@ -1,6 +1,7 @@
 import { api, apiStream, applyTranslations, flash, LANGUAGE, t } from "/web/lib/common.js";
 import { ICONS } from "/web/lib/icons.js";
 import { boundsOf, createMap, cssVar, lineCoordinates, maplibregl, pinElement } from "/web/lib/map.js";
+import { LOGIN, trackUrl } from "/web/lib/urls.js";
 
 const SEARCH_MIN_CHARS = 3;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -297,7 +298,7 @@ async function plan() {
         showRoute({ ...route, vehicle: options.vehicle });
     } catch (err) {
         if (sequence !== planSequence || err.name === "AbortError") return;
-        if (err.status === 401) return location.replace("/login");
+        if (err.status === 401) return location.replace(LOGIN);
         showStatus(err.message, true);
     } finally {
         if (sequence === planSequence) {
@@ -615,7 +616,7 @@ saveButton.addEventListener("click", async () => {
         form.append("file", new Blob([JSON.stringify({ track, distance, duration })], { type: "application/json" }), "track.json");
         await api("POST", `/track/file?id=${trackId}`, form);
         flash(t("plan.saved"));
-        location.assign(`/web/track?id=${trackId}`);
+        location.assign(trackUrl(trackId));
     } catch (err) {
         // no track without its file
         if (trackId !== null) api("DELETE", `/track?id=${trackId}`).catch(() => {});

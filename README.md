@@ -1,6 +1,6 @@
 # Trackmate Backend
 
-The API behind the Trackmate Android app, plus the web route planner. For what the app does, see the
+The API behind the Trackmate Android app, plus a web version of the app (everything but recording and navigation). For what the app does, see the
 [frontend README](https://github.com/alealpha07/trackmate-frontend).
 
 ## Tech stack
@@ -9,7 +9,8 @@ The API behind the Trackmate Android app, plus the web route planner. For what t
 - Prisma 7 with SQLite (better-sqlite3 driver adapter)
 - Passport for login sessions
 - OpenStreetMap data from Overpass, Copernicus elevation data, Stadia Maps and Photon for place search
-- Web planner in plain HTML, CSS and JavaScript, with MapLibre GL, light and dark, in English, Italian and German
+- Web app in plain HTML, CSS and JavaScript modules with no build step, MapLibre GL and Chart.js, light and dark, in
+  English, Italian and German
 
 ## Development
 
@@ -31,7 +32,28 @@ migration, so run `db:generate` again after changing `prisma/schema.prisma`.
 
 The server listens on the port set in `.env` (3000 in the example). The seed creates three users, giulia (Parma),
 marco (Milano) and lena (Berlin), all with the password `trackmate`. Each has three tracks around their city, two
-of them posted, plus friends, likes and each other's travels. The web route planner is at http://localhost:3000/plan.
+of them posted, plus friends, likes and each other's travels. The web app is at http://localhost:3000.
+
+## Web app
+
+The API stays at the root, the web pages live under `/web`. Only the pages a visitor needs before logging in
+(`/login`, `/register`, `/credits`) and the public ones (`/privacy`, `/terms`, shared posts at `/p/:id`) are
+outside it. The folders follow SvelteKit's layout:
+
+```
+web/
+  layout.html                 the shell of every page: head, fonts, theme
+  routes/<path>/page.html     the page at /web/<path>, a fragment: <title>, extra head tags, then <body>
+  routes/<path>/page.js|css   its script and styles
+  lib/                        shared modules: api and i18n (common.js, strings.js), page links (urls.js), dialogs, map
+  lib/components/<name>/      reusable pieces, a custom element or a function, with their own CSS
+public/                       images only
+```
+
+`src/web/index.ts` serves every folder of `web/routes` that has a `page.html`, and sends logged-out visitors to
+`/login`. `src/web/layout.ts` puts the page into `layout.html` and follows the imports of `page.js` and
+`lib/app.js`: each module's sibling `.css` file is linked, and the modules are preloaded. A component's styles
+therefore load on exactly the pages that use it, with no build step.
 
 ## Tests
 
@@ -50,7 +72,7 @@ fails. Route planning runs on two OpenStreetMap tiles in `test/fixtures/osm/`.
 route, owner checks, the data export and account deletion, and each feature. Valhalla, Photon and Overpass are
 replaced by small local fakes.
 
-`test/e2e/` drives the login, register, legal and planner pages in Chromium, on desktop and phone sizes. Playwright
+`test/e2e/` drives every web page in Chromium, on desktop and phone sizes. Playwright
 starts its own server on port 3917 with a temporary database. Map tiles are replaced by a blank image, and a test
 fails on any request to another host or any console error. The first time, install the browser with
 `npx playwright install chromium`.
@@ -92,8 +114,9 @@ The database, uploads and map caches are kept in the folders mounted by the comp
   2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge
   of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus
   WorldDEM-30.
-- The web planner uses [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) (BSD-3-Clause) and
-  [Roboto](https://github.com/googlefonts/roboto) (SIL Open Font License 1.1), both served by the backend.
+- The web app uses [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) (BSD-3-Clause),
+  [Chart.js](https://www.chartjs.org/) (MIT) and [Roboto](https://github.com/googlefonts/roboto) (SIL Open Font
+  License 1.1), all served by the backend.
 
 The same credits are on the web at `/credits` and in the app.
 

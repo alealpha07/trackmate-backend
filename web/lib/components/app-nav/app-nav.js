@@ -1,13 +1,13 @@
 import { t } from "../../common.js";
 import { ICONS } from "../../icons.js";
-import { HOME } from "../../urls.js";
+import { HOME, PROFILE } from "../../urls.js";
 
 const TABS = [
     { id: "home", href: HOME, label: "nav.home" },
     { id: "search", href: "/web/search", label: "nav.search" },
     { id: "navigate", href: "/web/plan", label: "nav.navigate" },
     { id: "quests", href: "/web/quests", label: "nav.quests" },
-    { id: "profile", href: "/web/profile", label: "nav.profile" },
+    { id: "profile", href: PROFILE, label: "nav.profile" },
 ];
 
 function navLink(tab, current) {

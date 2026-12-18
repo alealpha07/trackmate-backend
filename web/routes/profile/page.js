@@ -4,7 +4,7 @@ import { postGrid } from "/web/lib/components/post-grid/post-grid.js";
 import { avatar } from "/web/lib/components/user-avatar/user-avatar.js";
 import { toast } from "/web/lib/dialogs.js";
 import { ICONS } from "/web/lib/icons.js";
-import { query } from "/web/lib/urls.js";
+import { PROFILE, query } from "/web/lib/urls.js";
 
 const requestedId = Number(query("id")) || null;
 // someone else's profile is not the Profile tab
@@ -64,7 +64,7 @@ async function load() {
     const me = await currentUser();
     const userId = requestedId ?? me.id;
     const own = userId === me.id;
-    if (own && requestedId) history.replaceState(null, "", "/web/profile");
+    if (own && requestedId) history.replaceState(null, "", PROFILE);
 
     const profile = await api("GET", `/user?id=${userId}`);
     document.getElementById("username").textContent = profile.username;
