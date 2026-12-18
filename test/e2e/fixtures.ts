@@ -100,8 +100,18 @@ export async function createTrack(api: APIRequestContext, name: string, { vehicl
     return id as number;
 }
 
-export async function createTravel(api: APIRequestContext, trackId: number, time: number, maxSpeed: number, averageSpeed: number) {
-    const response = await api.post("/track/travel", { data: { id: trackId, time, maxSpeed, averageSpeed, distance: 0.8 } });
+// speeds, when given, are km/h per point and upload the recorded route too
+export async function createTravel(api: APIRequestContext, trackId: number, time: number, maxSpeed: number, averageSpeed: number,
+    { vehicle, speeds }: { vehicle?: string; speeds?: number[] } = {}) {
+    const response = await api.post("/track/travel", { data: { id: trackId, time, maxSpeed, averageSpeed, distance: 0.8, vehicle } });
     expect(response.ok()).toBe(true);
-    return (await response.json()).id as number;
+    const { id } = await response.json();
+    if (speeds) {
+        const track = TRACK_POINTS.map((point, i) => ({ ...point, timestamp: i * 1000, speed: speeds[i] }));
+        const uploaded = await api.post(`/track/travel/file?id=${id}`, {
+            multipart: { file: { name: "travel.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ track })) } },
+        });
+        expect(uploaded.ok()).toBe(true);
+    }
+    return id as number;
 }

@@ -38,7 +38,7 @@ const TESTING = process.env.NODE_ENV === "test";
 const HOME = "/home";
 const LOGIN_PAGES = ["/login", "/register"];
 // /find, because /search is the search API
-const APP_PAGES = ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/friends", "/bookmarks", "/new-post", "/saved-tracks", "/travels", "/track-view"];
+const APP_PAGES = ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/friends", "/bookmarks", "/new-post", "/saved-tracks", "/travels", "/track-view", "/track-details"];
 const LOCALES_DIRECTORY = path.resolve(import.meta.dirname, "..", 'locales');
 const LOCALES = fs.readdirSync(LOCALES_DIRECTORY)
     .filter(file => !fs.statSync(path.join(LOCALES_DIRECTORY, file)).isDirectory())
@@ -102,6 +102,9 @@ app.use("/vendor/maplibre-gl", vendor("maplibre-gl/dist"));
 app.use("/vendor/maplibre-gl/LICENSE.txt", (request, response) =>
     response.type("text/plain").sendFile(path.join(import.meta.dirname, "..", "node_modules", "maplibre-gl", "LICENSE.txt")));
 app.use("/vendor/roboto", vendor("@fontsource/roboto"));
+app.use("/vendor/chart.js", vendor("chart.js/dist"));
+app.use("/vendor/chart.js/LICENSE.md", (request, response) =>
+    response.type("text/plain").sendFile(path.join(import.meta.dirname, "..", "node_modules", "chart.js", "LICENSE.md")));
 app.get("/", (request, response) => response.redirect(request.isAuthenticated() ? HOME : "/login"));
 app.use(apiLimit);
 

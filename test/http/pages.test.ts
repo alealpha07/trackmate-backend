@@ -8,7 +8,7 @@ import { client, signIn } from "../helpers/users.js";
 import { binary, createPost, createTrack, image, text } from "../helpers/data.js";
 
 const LEGAL_DIR = path.join(import.meta.dirname, "..", "..", "legal");
-const APP_PAGES = ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/friends", "/bookmarks", "/new-post", "/saved-tracks", "/travels", "/track-view"];
+const APP_PAGES = ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/friends", "/bookmarks", "/new-post", "/saved-tracks", "/travels", "/track-view", "/track-details"];
 const SCRIPT_TITLE = `<script>alert("x")</script>`;
 
 const firstHeading = (name: string, language: string) =>
@@ -132,6 +132,10 @@ describe("headers and the front door", () => {
         for (const [, href] of credits.text.matchAll(/href="(\/vendor\/[^"]+)"/g)) {
             await client(app).get(href).expect(200);
         }
+    });
+
+    test("the chart script of the track details page", async () => {
+        await client(app).get("/vendor/chart.js/chart.umd.min.js").expect(200).expect("Content-Type", /javascript/);
     });
 
     test("/ sends visitors to the login and users to the home feed", async () => {

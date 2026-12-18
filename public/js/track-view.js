@@ -1,9 +1,8 @@
-import { api, applyTranslations, flash, formatNumber, HOME, t } from "./common.js";
+import { api, applyTranslations, formatNumber, t } from "./common.js";
 import { toast } from "./dialogs.js";
-import { ICONS } from "./icons.js";
-import { boundsOf, createMap, cssVar, lineCoordinates, maplibregl, pinElement } from "./map.js";
+import { boundsOf, createMap, cssVar, lengthKm, lineCoordinates, maplibregl, pinElement } from "./map.js";
 import { initShell } from "./shell.js";
-import { classVehicles, formatSpeed, formatTime, vehicleClassLabel } from "./tracks.js";
+import { detailsUrl, formatSpeed, formatTime, leaveTrack, showTrackVehicle } from "./tracks.js";
 
 applyTranslations();
 initShell();
@@ -23,23 +22,8 @@ const { map } = createMap({
 // on phones the card is a sheet at the bottom, the credits ride on top of it
 new ResizeObserver(() => document.documentElement.style.setProperty("--panel-height", `${card.offsetHeight}px`)).observe(card);
 
-// like the app: someone else's track without a post, a deleted one, or a bad link
-function leave() {
-    flash(t("track.unavailable"));
-    const referrer = document.referrer ? new URL(document.referrer) : null;
-    if (referrer?.origin === location.origin && history.length > 1) history.back();
-    else location.replace(HOME);
-}
-
 function text(id, value) {
     document.getElementById(id).textContent = value;
-}
-
-function showVehicle(vehicle) {
-    const line = document.getElementById("track-vehicle");
-    line.innerHTML = classVehicles(vehicle).map((id) => ICONS[id] ?? "").join("");
-    line.append(t("track.vehicle", vehicleClassLabel(vehicle)));
-    line.hidden = false;
 }
 
 function showBest(best) {
@@ -73,23 +57,23 @@ function showTrack(points) {
     else map.once("load", draw);
     marker("A", t("track.start"), coordinates[0]);
     marker("B", t("track.finish"), coordinates[coordinates.length - 1]);
-    const meters = coordinates.slice(1).reduce((sum, c, i) => sum + maplibregl.LngLat.convert(coordinates[i]).distanceTo(maplibregl.LngLat.convert(c)), 0);
-    text("track-length", t("track.length", formatNumber(meters / 1000, 2)));
+    text("track-length", t("track.length", formatNumber(lengthKm(coordinates), 2)));
 }
 
 async function load() {
-    if (!trackId) return leave();
+    if (!trackId) return leaveTrack();
     let details;
     try {
         details = await api("GET", `/track/details?id=${encodeURIComponent(trackId)}`);
     } catch (err) {
-        if ([403, 404, 422].includes(err.status)) return leave();
+        if ([403, 404, 422].includes(err.status)) return leaveTrack();
         card.removeAttribute("aria-busy");
         return toast(err.message);
     }
     text("track-name", details.name);
+    document.getElementById("more-details").href = detailsUrl(details.id);
     document.title = `TrackMate · ${details.name}`;
-    if (details.vehicle) showVehicle(details.vehicle);
+    if (details.vehicle) showTrackVehicle(document.getElementById("track-vehicle"), details.vehicle);
     showBest(details.userBest);
     text("track-length", t("track.lengthMissing"));
     try {

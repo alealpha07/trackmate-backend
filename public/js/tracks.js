@@ -1,4 +1,4 @@
-import { formatNumber, t, LANGUAGE } from "./common.js";
+import { flash, formatNumber, HOME, LANGUAGE, t } from "./common.js";
 import { ICONS } from "./icons.js";
 
 // the vehicles that share a class may travel each other's tracks, as in the app's Vehicles.kt
@@ -6,6 +6,15 @@ const VEHICLE_CLASSES = [["car", "motorcycle"], ["bicycle"], ["foot"]];
 export const VEHICLES = VEHICLE_CLASSES.flat();
 
 export const trackUrl = (trackId) => `/track-view?id=${trackId}`;
+export const detailsUrl = (trackId) => `/track-details?id=${trackId}`;
+
+// like the app: someone else's track without a post, a deleted one, or a bad link
+export function leaveTrack() {
+    flash(t("track.unavailable"));
+    const referrer = document.referrer ? new URL(document.referrer) : null;
+    if (referrer?.origin === location.origin && history.length > 1) history.back();
+    else location.replace(HOME);
+}
 
 // the app's formatTime: hh:mm:ss
 export function formatTime(seconds) {
@@ -31,6 +40,13 @@ export function classVehicles(vehicle) {
 export function vehicleClassLabel(vehicle) {
     const names = classVehicles(vehicle).map((id) => t(`vehicle.${id}`));
     return names.length === 2 ? t("vehicle.or", ...names) : names[0];
+}
+
+// the app's showTrackVehicle: the class's icons, then "Vehicle: car or motorcycle"
+export function showTrackVehicle(line, vehicle) {
+    line.innerHTML = classVehicles(vehicle).map((id) => ICONS[id] ?? "").join("");
+    line.append(t("track.vehicle", vehicleClassLabel(vehicle)));
+    line.hidden = false;
 }
 
 // ▲, a link to the track page; disabled when the track is gone

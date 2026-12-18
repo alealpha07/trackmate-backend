@@ -1,4 +1,4 @@
-import { createTrack, expect, logIn, newUser, STRINGS, test } from "./fixtures.js";
+import { createTrack, createTravel, expect, logIn, newUser, STRINGS, test } from "./fixtures.js";
 
 test.describe("the planner", () => {
     test.beforeEach(async ({ page }) => {
@@ -59,4 +59,18 @@ test("the track card is a sheet on the nav, the map credits sit on it", async ({
     expect(card.y + card.height).toBeCloseTo(nav.y, 0);
     const credits = (await page.locator(".maplibregl-ctrl-bottom-right").boundingBox())!;
     expect(credits.y + credits.height).toBeLessThanOrEqual(card.y + 1);
+});
+
+test("the fullscreen speed map covers the app bar and the nav", async ({ page }) => {
+    await newUser(page, "explorer");
+    const id = await createTrack(page.request, "Phone loop");
+    await createTravel(page.request, id, 400, 30, 20, { speeds: [5, 15, 25] });
+    await page.goto(`/track-details?id=${id}`);
+    await page.getByRole("button", { name: STRINGS.en["map.fullscreenOpen"] }).click();
+    const viewport = page.viewportSize()!;
+    await expect.poll(async () => (await page.locator("#speed-map-section").boundingBox())).toEqual({ x: 0, y: 0, ...viewport });
+    const navLink = page.getByRole("navigation", { name: STRINGS.en["nav.label"] }).getByRole("link").first();
+    const box = (await navLink.boundingBox())!;
+    const onTop = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("#speed-map-section") != null, [box.x + box.width / 2, box.y + box.height / 2]);
+    expect(onTop).toBe(true);
 });

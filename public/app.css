@@ -235,3 +235,39 @@ textarea:focus { outline: none; border-bottom: 2px solid var(--primary); padding
 .travel-link:hover { background: var(--primary-dark); }
 .travel-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .travel-link:disabled { opacity: .4; cursor: default; }
+
+.track-details section { margin-top: 16px; }
+.details-name { margin: 0; color: var(--muted); font-size: 1.25rem; font-weight: 700; text-align: center; }
+.track-details .track-vehicle { justify-content: center; margin: 0; }
+.details-counts { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; color: var(--muted); font-weight: 700; }
+.details-counts p { margin: 0; }
+.track-details .section-title { display: block; color: var(--muted); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin: 0; padding: 0 12px; border-radius: 16px;
+        background: var(--divider); color: var(--text); font-size: .875rem; cursor: pointer; }
+.chip .icon { width: 18px; height: 18px; }
+.chip input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.chip:has(input:checked) { background: var(--primary-tint); color: var(--primary-text); box-shadow: inset 0 0 0 1px var(--primary); }
+.chip:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.chart { position: relative; height: 240px; }
+.chart .no-data { display: grid; place-items: center; height: 100%; margin: 0; color: #f57c00; }
+.speed-map-section select { margin-bottom: 8px; }
+.speed-map-frame { position: relative; height: 220px; }
+.speed-map-frame #speed-map { position: absolute; inset: 0; }
+.speed-map-section:not(.fullscreen) .maplibregl-canvas-container { cursor: default; }
+.speed-map-section.fullscreen { position: fixed; z-index: 20; inset: 0; display: flex; flex-direction: column;
+                                padding: 8px 16px 16px; background: var(--bg); }
+.speed-map-section.fullscreen .speed-map-frame { flex: 1; height: auto; }
+html.no-scroll { overflow: hidden; }
+.speed-legend { margin-top: 12px; }
+.speed-bar { height: 14px; border-radius: 7px; }
+.speed-labels { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 4px; font-size: .75rem; }
+.speed-labels span:nth-child(2), .speed-labels span:nth-child(3) { text-align: center; }
+.speed-labels span:last-child { text-align: right; }
+.map-pin.endpoint { background: #424242; }
+.fullscreen-control button { display: grid; place-items: center; }
+.fullscreen-control svg { width: 24px; height: 24px; fill: var(--control-icon); }
+.leaderboard .person { padding: 8px; color: inherit; text-decoration: none; border-radius: var(--radius); }
+.leaderboard .person:hover { background: var(--primary-tint); }
+.leaderboard .person:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.leaderboard .time { color: var(--muted); font-weight: 700; }

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TrackMate · Track details</title>
+    <link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
+    <link rel="icon" href="/img/icon.webp">
+    <link rel="stylesheet" href="/vendor/roboto/400.css">
+    <link rel="stylesheet" href="/vendor/roboto/500.css">
+    <link rel="stylesheet" href="/vendor/roboto/700.css">
+    <link rel="stylesheet" href="/theme.css">
+    <script src="/js/theme-init.js"></script>
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="/map.css">
+</head>
+<body class="app" data-tab="navigate">
+    <header class="app-bar">
+        <a id="back" class="back" href="/plan" data-back></a>
+        <h1 data-i18n="details.title"></h1>
+    </header>
+    <main class="content track-details" aria-busy="true">
+        <h2 id="track-name" class="details-name"></h2>
+        <p id="track-vehicle" class="track-vehicle" hidden></p>
+        <div class="details-counts">
+            <p id="track-length"></p>
+            <p id="travel-count"></p>
+        </div>
+        <div id="vehicle-chips" class="chips" role="radiogroup" data-i18n-label="plan.vehicle" hidden></div>
+
+        <section aria-labelledby="speed-title">
+            <h2 id="speed-title" class="section-title" data-i18n="details.speedComparison"></h2>
+            <div class="chart"><canvas id="speed-chart"></canvas><p class="no-data" data-i18n="details.noData" hidden></p></div>
+        </section>
+
+        <section id="people-section" hidden>
+            <label for="people" class="section-title" data-i18n="details.showDataFor"></label>
+            <select id="people"></select>
+        </section>
+
+        <section aria-labelledby="performance-title">
+            <h2 id="performance-title" class="section-title" data-i18n="details.performance"></h2>
+            <div class="chart"><canvas id="time-chart"></canvas><p class="no-data" data-i18n="details.noData" hidden></p></div>
+        </section>
+
+        <section aria-labelledby="speed-map-title">
+            <h2 id="speed-map-title" class="section-title" data-i18n="details.speedMap"></h2>
+            <div id="speed-map-slot">
+                <div id="speed-map-section" class="speed-map-section">
+                    <select id="travel-select" data-i18n-label="details.travel"></select>
+                    <div id="speed-map-frame" class="speed-map-frame" hidden><div id="speed-map"></div></div>
+                    <div id="speed-legend" class="speed-legend" hidden>
+                        <div class="speed-bar"></div>
+                        <div class="speed-labels"><span></span><span></span><span></span><span></span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="leaderboard-title">
+            <h2 id="leaderboard-title" class="section-title" data-i18n="details.leaderboard"></h2>
+            <ol id="leaderboard" class="people leaderboard"></ol>
+        </section>
+    </main>
+    <script src="/vendor/chart.js/chart.umd.min.js"></script>
+    <script type="module" src="/js/track-details.js"></script>
+</body>
+</html>

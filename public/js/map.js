@@ -52,7 +52,7 @@ export function cssVar(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-class ButtonControl {
+export class ButtonControl {
     constructor(className, label, icon, onClick) {
         this.container = document.createElement("div");
         this.container.className = `maplibregl-ctrl maplibregl-ctrl-group ${className}`;
@@ -151,7 +151,7 @@ class StadiaCredit {
 }
 
 // the planner's map: basemap with the saved style, compass, layers, locate and zoom; sources and layers go on top
-export function createMap({ container = "map", sources = {}, layers = [], onLocationError = () => {} } = {}) {
+export function createMap({ container = "map", sources = {}, layers = [], onLocationError = () => {}, controls = true } = {}) {
     const element = document.getElementById(container);
     // the lowest zoom where one world fills the map, so it never shows twice side by side
     const worldZoom = () => Math.max(0, Math.log2(Math.max(element.clientWidth, element.clientHeight) / WORLD_TILE_SIZE));
@@ -178,17 +178,6 @@ export function createMap({ container = "map", sources = {}, layers = [], onLoca
         },
     });
 
-    // compass only shows when the map is rotated or tilted
-    const compass = new ButtonControl("compass", t("plan.north"), COMPASS_ICON, () => map.easeTo({ bearing: 0, pitch: 0 }));
-    map.addControl(compass, "top-right");
-    function updateCompass() {
-        compass.container.hidden = map.getBearing() === 0 && map.getPitch() === 0;
-        compass.button.firstChild.style.transform = `rotate(${-map.getBearing()}deg)`;
-    }
-    map.on("rotate", updateCompass);
-    map.on("pitch", updateCompass);
-    updateCompass();
-
     let basemapStyle = shownMapStyle();
     function updateBasemap() {
         if (shownMapStyle() === basemapStyle) return;
@@ -196,38 +185,52 @@ export function createMap({ container = "map", sources = {}, layers = [], onLoca
         map.getSource("basemap").setTiles(tileUrls(basemapStyle));
     }
     onSystemThemeChange(updateBasemap);
-    map.addControl(new MenuControl("layers", t("plan.mapStyle"), LAYERS_ICON, [{
-        name: "map-style",
-        title: t("plan.mapStyle"),
-        options: MAP_STYLES.map((style) => ({ id: style.id, label: t(style.label) })),
-        current: savedMapStyle(),
-        onChange: (id) => {
-            try {
-                localStorage.setItem(MAP_STYLE_KEY, id);
-            } catch {}
-            updateBasemap();
-        },
-    }]), "top-right");
 
     const myLocationMarker = new maplibregl.Marker({ element: Object.assign(document.createElement("div"), { className: "my-location" }) });
     function showMyLocation(position) {
         myLocationMarker.setLngLat([position.coords.longitude, position.coords.latitude]).addTo(map);
     }
 
-    // Geolocation needs HTTPS or localhost
-    if (navigator.geolocation) {
-        map.addControl(new ButtonControl("locate", t("plan.locate"), LOCATION_ICON, () => {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    showMyLocation(position);
-                    map.flyTo({ center: [position.coords.longitude, position.coords.latitude], zoom: LOCATION_ZOOM });
-                },
-                () => onLocationError(t("plan.locationUnavailable")),
-                { enableHighAccuracy: true, timeout: 10_000 },
-            );
-        }), "top-right");
+    if (controls) {
+        // compass only shows when the map is rotated or tilted
+        const compass = new ButtonControl("compass", t("plan.north"), COMPASS_ICON, () => map.easeTo({ bearing: 0, pitch: 0 }));
+        map.addControl(compass, "top-right");
+        function updateCompass() {
+            compass.container.hidden = map.getBearing() === 0 && map.getPitch() === 0;
+            compass.button.firstChild.style.transform = `rotate(${-map.getBearing()}deg)`;
+        }
+        map.on("rotate", updateCompass);
+        map.on("pitch", updateCompass);
+        updateCompass();
+
+        map.addControl(new MenuControl("layers", t("plan.mapStyle"), LAYERS_ICON, [{
+            name: "map-style",
+            title: t("plan.mapStyle"),
+            options: MAP_STYLES.map((style) => ({ id: style.id, label: t(style.label) })),
+            current: savedMapStyle(),
+            onChange: (id) => {
+                try {
+                    localStorage.setItem(MAP_STYLE_KEY, id);
+                } catch {}
+                updateBasemap();
+            },
+        }]), "top-right");
+
+        // Geolocation needs HTTPS or localhost
+        if (navigator.geolocation) {
+            map.addControl(new ButtonControl("locate", t("plan.locate"), LOCATION_ICON, () => {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        showMyLocation(position);
+                        map.flyTo({ center: [position.coords.longitude, position.coords.latitude], zoom: LOCATION_ZOOM });
+                    },
+                    () => onLocationError(t("plan.locationUnavailable")),
+                    { enableHighAccuracy: true, timeout: 10_000 },
+                );
+            }), "top-right");
+        }
+        map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     }
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     map.addControl(new StadiaCredit(), "bottom-right");
 
     // maplibre only folds the credit on drag
@@ -257,4 +260,8 @@ export function lineCoordinates(points) {
 
 export function boundsOf(coordinates) {
     return coordinates.reduce((bounds, c) => bounds.extend(c), new maplibregl.LngLatBounds(coordinates[0], coordinates[0]));
+}
+
+export function lengthKm(coordinates) {
+    return coordinates.slice(1).reduce((sum, c, i) => sum + maplibregl.LngLat.convert(coordinates[i]).distanceTo(maplibregl.LngLat.convert(c)), 0) / 1000;
 }

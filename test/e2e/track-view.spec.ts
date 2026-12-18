@@ -17,7 +17,7 @@ test("the track page shows the route with A and B, its length and your best time
     await expect(page.locator("#best-speed")).toHaveText("Your best speed: 31.50 km/h");
     await expect(page.getByRole("img", { name: en["track.start"] })).toHaveText("A");
     await expect(page.getByRole("img", { name: en["track.finish"] })).toHaveText("B");
-    await expect(page.getByRole("button", { name: en["track.moreDetails"] })).toBeDisabled();
+    await expect(page.getByRole("link", { name: en["track.moreDetails"] })).toHaveAttribute("href", `/track-details?id=${id}`);
     await expect(page.getByText(en["track.appHint"])).toBeVisible();
     const nav = page.getByRole("navigation", { name: en["nav.label"] });
     await expect(nav.locator("a[aria-current=page]")).toHaveText(en["nav.navigate"]);
