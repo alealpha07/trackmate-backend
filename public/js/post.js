@@ -38,18 +38,18 @@ function iconButton(className, label, icon) {
     return button;
 }
 
-function carousel(post) {
+export function imageCarousel(sources) {
     const box = element("div", "carousel");
     const slides = element("div", "slides");
-    for (let i = 0; i < post.imageCount; i++) {
+    for (const source of sources) {
         const image = document.createElement("img");
-        image.src = postImageUrl(post, i);
+        image.src = source;
         image.alt = t("post.picture");
         image.loading = "lazy";
         slides.append(image);
     }
     box.append(slides);
-    if (post.imageCount > 1) {
+    if (sources.length > 1) {
         const step = (direction) => slides.scrollBy({ left: direction * slides.clientWidth, behavior: "smooth" });
         const previous = iconButton("previous", t("post.previous"), ICONS.chevronLeft);
         const next = iconButton("next", t("post.next"), ICONS.chevronRight);
@@ -90,8 +90,11 @@ export function postCard(post, { headingLevel = 2 } = {}) {
     const actions = element("div", "post-actions");
     const like = iconButton("like", t("post.like"), "");
     const save = iconButton("save", t("post.save"), "");
+    // the track page comes with saved tracks
+    const travel = iconButton("travel", t("post.navigate"), ICONS.navigate);
+    travel.disabled = true;
     const shareButton = iconButton("share", t("post.share"), ICONS.share);
-    actions.append(like, element("span", "spacer"), shareButton, save);
+    actions.append(like, travel, element("span", "spacer"), shareButton, save);
     const likes = element("p", "likes");
     const description = element("p", "description", post.description);
 
@@ -132,7 +135,8 @@ export function postCard(post, { headingLevel = 2 } = {}) {
     });
     shareButton.addEventListener("click", () => share(post).catch((err) => toast(err.message)));
 
-    card.append(author, title, carousel(post), actions, likes, description);
+    const images = Array.from({ length: post.imageCount }, (_, index) => postImageUrl(post, index));
+    card.append(author, title, imageCarousel(images), actions, likes, description);
     return card;
 }
 
@@ -216,4 +220,14 @@ export async function openPost(post, { onChanged = () => {} } = {}) {
     dialog.setAttribute("aria-labelledby", `post-title-${post.id}`);
     close.addEventListener("click", () => dialog.close());
     return dialog;
+}
+
+// for links and search results, which carry only the id; resolves with the dialog, or null
+export async function openPostById(id, options) {
+    try {
+        return await openPost(await api("GET", `/post?id=${id}`), options);
+    } catch (err) {
+        toast(err.status === 404 ? t("post.unavailable") : err.message);
+        return null;
+    }
 }

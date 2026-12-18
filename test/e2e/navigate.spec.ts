@@ -8,7 +8,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 
-test("opens on the map, with the planner behind Plan route", async ({ page }) => {
+test("opens on the map under the Navigate bar, with the planner behind Plan route", async ({ page }) => {
+    const bar = (await page.getByRole("heading", { level: 1, name: en["nav.navigate"] }).locator("..").boundingBox())!;
+    expect((await page.locator("#map").boundingBox())!.y).toBe(bar.y + bar.height);
     const open = page.locator("#open-planner");
     await expect(open).toHaveText(en["plan.open"]);
     await expect(page.locator("#planner")).toBeHidden();

@@ -8,6 +8,7 @@ import { client, signIn } from "../helpers/users.js";
 import { binary, createPost, createTrack, image, text } from "../helpers/data.js";
 
 const LEGAL_DIR = path.join(import.meta.dirname, "..", "..", "legal");
+const APP_PAGES = ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/friends", "/bookmarks", "/new-post"];
 const SCRIPT_TITLE = `<script>alert("x")</script>`;
 
 const firstHeading = (name: string, language: string) =>
@@ -54,6 +55,13 @@ describe("shared posts, /p/:id", () => {
             .expect(200).expect("Content-Type", "image/jpeg").expect("Cache-Control", "public, max-age=3600");
         expect(response.body).toEqual(fs.readFileSync(postImageFile(pictureId, 0)));
         await client(app).get(`/p/${plainId}/image`).expect(404);
+    });
+
+    test("users get the post in the web app's feed", async () => {
+        const { agent } = await signIn(app, "linkreader");
+        await agent.get(`/p/${pictureId}`).redirects(0).expect(302).expect("Location", `/home?post=${pictureId}`);
+        await agent.get("/p/999999").redirects(0).expect(302).expect("Location", "/home?post=999999");
+        await agent.get("/p/abc").expect(404);
     });
 
     test("a missing post is a 404 page in the visitor's language", async () => {
@@ -126,24 +134,24 @@ describe("headers and the front door", () => {
         }
     });
 
-    test("/ sends visitors to the login and users to the planner", async () => {
+    test("/ sends visitors to the login and users to the home feed", async () => {
         await client(app).get("/").redirects(0).expect(302).expect("Location", "/login");
         const { agent } = await signIn(app, "visitor");
-        await agent.get("/").redirects(0).expect(302).expect("Location", "/plan");
+        await agent.get("/").redirects(0).expect(302).expect("Location", "/home");
         await client(app).get("/login").expect(200).expect("Content-Type", /^text\/html/);
     });
 
     test("the pages send each other's visitors on, so they never ask /auth/user", async () => {
-        for (const page of ["/plan", "/settings", "/profile", "/edit-profile", "/friends"]) {
+        for (const page of APP_PAGES) {
             await client(app).get(page).redirects(0).expect(302).expect("Location", "/login");
         }
         await client(app).get("/register").expect(200).expect("Content-Type", /^text\/html/);
         const { agent } = await signIn(app, "returning");
-        for (const page of ["/plan", "/settings", "/profile", "/edit-profile", "/friends"]) {
+        for (const page of APP_PAGES) {
             await agent.get(page).expect(200).expect("Content-Type", /^text\/html/);
         }
         for (const page of ["/login", "/register"]) {
-            await agent.get(page).redirects(0).expect(302).expect("Location", "/plan");
+            await agent.get(page).redirects(0).expect(302).expect("Location", "/home");
         }
     });
 

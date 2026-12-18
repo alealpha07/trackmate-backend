@@ -62,6 +62,8 @@ router.get("/p/:id/image", async (req: Request, res: Response): Promise<any> => 
 router.get("/p/:id", async (req: Request, res: Response): Promise<any> => {
     try {
         const id = parseId(req.params.id);
+        // users see it in the web app, as in the app
+        if (id && req.isAuthenticated()) return res.redirect(`/home?post=${id}`);
         const post = id ? await findSharedPost(id) : null;
         if (!post) {
             return res.status(404).type("html").send(renderPage(res, {

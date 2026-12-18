@@ -11,6 +11,7 @@ if (requestedId) delete document.body.dataset.tab;
 applyTranslations();
 initShell();
 showFlash();
+document.getElementById("bookmarks").innerHTML = ICONS.bookmark;
 document.getElementById("settings").innerHTML = ICONS.settings;
 
 const main = document.querySelector("main");
@@ -78,6 +79,7 @@ async function load() {
 
     document.getElementById("own-actions").hidden = !own;
     document.getElementById("edit").hidden = !own;
+    document.getElementById("new-post").hidden = !own;
     document.querySelector(".app-bar .back").hidden = own;
     await Promise.all([showPosts(userId), own ? null : showFriendButton(userId, me)]);
 }

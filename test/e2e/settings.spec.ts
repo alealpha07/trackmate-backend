@@ -47,10 +47,10 @@ test.describe("as the rider", () => {
         const vehicles = page.waitForRequest("**/vehicle");
         await page.goto("/plan");
         expect((await vehicles).headers()["accept-language"]).toBe("it");
-        await expect(page.locator("h1")).toHaveText(STRINGS.it["plan.title"]);
+        await expect(page.locator("h1")).toHaveText(STRINGS.it["nav.navigate"]);
 
         await page.goto("/login");
-        await expect(page).toHaveURL(/\/plan$/);
+        await expect(page).toHaveURL(/\/home$/);
         await page.goto("/credits");
         await expect(page.locator("html")).toHaveAttribute("lang", "it");
 

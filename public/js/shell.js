@@ -3,6 +3,8 @@ import { ICONS } from "./icons.js";
 
 // a tab joins the nav once its page exists
 const TABS = [
+    { id: "home", href: "/home", label: "nav.home" },
+    { id: "search", href: "/find", label: "nav.search" },
     { id: "navigate", href: "/plan", label: "nav.navigate" },
     { id: "profile", href: "/profile", label: "nav.profile" },
 ];

@@ -35,9 +35,10 @@ const COOKIE_SECRET = process.env.COOKIE_SECRET;
 if (!COOKIE_SECRET || COOKIE_SECRET.length < MIN_SECRET_LENGTH) throw (`COOKIE_SECRET is required, at least ${MIN_SECRET_LENGTH} characters`);
 const TESTING = process.env.NODE_ENV === "test";
 // same as HOME in public/js/common.js
-const HOME = "/plan";
+const HOME = "/home";
 const LOGIN_PAGES = ["/login", "/register"];
-const APP_PAGES = ["/plan", "/settings", "/profile", "/edit-profile", "/friends"];
+// /find, because /search is the search API
+const APP_PAGES = ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/friends", "/bookmarks", "/new-post"];
 const LOCALES_DIRECTORY = path.resolve(import.meta.dirname, "..", 'locales');
 const LOCALES = fs.readdirSync(LOCALES_DIRECTORY)
     .filter(file => !fs.statSync(path.join(LOCALES_DIRECTORY, file)).isDirectory())

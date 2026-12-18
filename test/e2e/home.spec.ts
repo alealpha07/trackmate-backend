@@ -1,0 +1,74 @@
+import type { Page } from "@playwright/test";
+import { createPost, expect, logIn, newUser, otherUser, STRINGS, test, userId } from "./fixtures.js";
+
+const en = STRINGS.en;
+const dialog = (page: Page) => page.locator("dialog[open]");
+const tab = (page: Page, name: string) => page.getByRole("tab", { name });
+
+test("trending loads ten posts, then more at the end of the list", async ({ page, baseURL }) => {
+    const feeder = await otherUser(baseURL!, "feeder");
+    for (let i = 0; i < 12; i++) await createPost(feeder.api, `Feed ride ${i}`);
+    await logIn(page);
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/home$/);
+    const nav = page.getByRole("navigation", { name: en["nav.label"] });
+    await expect(nav.locator("a:not(.rail-logo)")).toHaveText([en["nav.home"], en["nav.search"], en["nav.navigate"], en["nav.profile"]]);
+    await expect(nav.locator("a[aria-current=page]")).toHaveText(en["nav.home"]);
+    await expect(tab(page, en["home.trending"])).toHaveAttribute("aria-selected", "true");
+
+    const cards = page.locator(".feed-list > li");
+    await expect(cards).toHaveCount(10);
+    const next = page.waitForRequest((request) => request.url().includes("/post/trending?offset=10"));
+    await page.locator("#more").scrollIntoViewIfNeeded();
+    await next;
+    await expect.poll(() => cards.count()).toBeGreaterThan(10);
+    await expect(page.locator("#feed")).not.toHaveAttribute("aria-busy");
+});
+
+test("the friends tab shows friends' posts and stays in the URL", async ({ page, baseURL }) => {
+    const pal = await otherUser(baseURL!, "pal");
+    await createPost(pal.api, "Canal ride", "Along the water");
+    await newUser(page, "follower");
+    const me = await userId(page.request);
+    expect((await pal.api.post("/friend/request", { data: { id: me } })).ok()).toBe(true);
+    expect((await page.request.put("/friend/request", { data: { id: pal.id } })).ok()).toBe(true);
+
+    await page.goto("/home");
+    await tab(page, en["friends.title"]).click();
+    await expect(page).toHaveURL(/\/home\?tab=friends$/);
+    const card = page.getByRole("article", { name: "Canal ride" });
+    await expect(card).toBeVisible();
+    await expect(card.getByRole("link", { name: "pal" })).toHaveAttribute("href", `/profile?id=${pal.id}`);
+    await expect(card.getByRole("button", { name: en["post.navigate"] })).toBeDisabled();
+
+    const like = card.getByRole("button", { name: en["post.like"] });
+    await like.click();
+    await expect(like).toHaveAttribute("aria-pressed", "true");
+    await expect(card.locator(".likes")).toHaveText(en["post.likes.one"].replace("{0}", "1"));
+
+    await page.reload();
+    await expect(tab(page, en["friends.title"])).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("article", { name: "Canal ride" }).getByRole("button", { name: en["post.like"] }))
+        .toHaveAttribute("aria-pressed", "true");
+    await tab(page, en["friends.title"]).focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(tab(page, en["home.trending"])).toBeFocused();
+    await expect(tab(page, en["home.trending"])).toHaveAttribute("aria-selected", "true");
+    await expect(page).toHaveURL(/\/home$/);
+});
+
+test("a shared link opens the post over the feed", async ({ page, baseURL }) => {
+    const pal = await otherUser(baseURL!, "pal");
+    const id = await createPost(pal.api, "Shared ride");
+    await logIn(page);
+    await page.goto(`/p/${id}`);
+    await expect(page).toHaveURL(new RegExp(`/home\\?post=${id}$`));
+    await expect(dialog(page).getByRole("heading", { name: "Shared ride" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/home$/);
+
+    await page.goto("/p/999999");
+    await expect(page.locator(".toast")).toHaveText(en["post.unavailable"]);
+    await expect(page).toHaveURL(/\/home$/);
+});

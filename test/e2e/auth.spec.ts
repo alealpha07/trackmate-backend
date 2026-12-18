@@ -11,7 +11,7 @@ test("logged out, / goes to the login page", async ({ page }) => {
     await expect(page.locator("#username")).toHaveAccessibleName(en["auth.username"]);
 });
 
-test("a wrong password shows the server's message, the right one opens the planner", async ({ page }) => {
+test("a wrong password shows the server's message, the right one opens the home feed", async ({ page }) => {
     await page.goto("/login");
     await page.locator("#username").fill(RIDER.username);
     await page.locator("#password").fill("wrong-password");
@@ -22,15 +22,15 @@ test("a wrong password shows the server's message, the right one opens the plann
 
     await page.locator("#password").fill(RIDER.password);
     await page.locator("button[type=submit]").click();
-    await expect(page).toHaveURL(/\/plan$/);
+    await expect(page).toHaveURL(/\/home$/);
 });
 
-test("logged in, the login page and / go to the planner", async ({ page }) => {
+test("logged in, the login page and / go to the home feed", async ({ page }) => {
     await logIn(page);
     await page.goto("/login");
-    await expect(page).toHaveURL(/\/plan$/);
+    await expect(page).toHaveURL(/\/home$/);
     await page.goto("/");
-    await expect(page).toHaveURL(/\/plan$/);
+    await expect(page).toHaveURL(/\/home$/);
 });
 
 test.describe("register", () => {
@@ -63,7 +63,7 @@ test.describe("register", () => {
 
         await terms.check();
         await page.locator("button[type=submit]").click();
-        await expect(page).toHaveURL(/\/plan$/);
+        await expect(page).toHaveURL(/\/home$/);
     });
 
     test("server errors are shown on the form", async ({ page }) => {
