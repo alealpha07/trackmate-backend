@@ -183,5 +183,7 @@ test("the nav links the tabs and marks the open one", async ({ page }) => {
     const rail = (await nav.boundingBox())!;
     expect(rail.x).toBe(0);
     expect(rail.height).toBe(page.viewportSize()!.height);
+    expect((await page.locator("#open-planner").boundingBox())!.x).toBeGreaterThan(rail.width);
+    await page.locator("#open-planner").click();
     expect((await page.locator(".panel").boundingBox())!.x).toBeGreaterThan(rail.width);
 });

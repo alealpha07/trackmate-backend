@@ -24,7 +24,8 @@ const kilometers = async (page: Page) => Number((await page.locator("#distance")
 test.beforeEach(async ({ page }) => {
     await logIn(page);
     await page.goto("/plan");
-    await expect(page.locator("h1")).toHaveText(en["plan.title"]);
+    await page.locator("#open-planner").click();
+    await expect(page.getByRole("heading", { name: en["plan.title"] })).toBeVisible();
 });
 
 test("plans with Safest and Shortest from typed coordinates", async ({ page }) => {

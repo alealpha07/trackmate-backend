@@ -1,5 +1,6 @@
 import * as maplibregl from "/vendor/maplibre-gl/maplibre-gl.mjs";
 import { api, apiStream, applyTranslations, t, LANGUAGE, isDarkTheme, onSystemThemeChange } from "./common.js";
+import { ICONS } from "./icons.js";
 import { initShell } from "./shell.js";
 
 applyTranslations();
@@ -260,7 +261,33 @@ const collapseTimer = setTimeout(collapseAttribution, ATTRIBUTION_COLLAPSE_MS);
 map.getCanvasContainer().addEventListener("pointerdown", collapseAttribution);
 
 // on phones the panel is a bottom sheet, the credits ride on top of it
-const panel = document.querySelector(".panel");
+const panel = document.getElementById("planner");
+const openButton = document.getElementById("open-planner");
+const closeButton = document.getElementById("close-planner");
+openButton.insertAdjacentHTML("afterbegin", ICONS.route);
+closeButton.innerHTML = ICONS.close;
+
+// #route is a history entry of its own, so back closes the planner like in the app
+const PLANNER_HASH = "#route";
+function showPlanner() {
+    const open = location.hash === PLANNER_HASH;
+    const wasOpen = !panel.hidden;
+    panel.hidden = !open;
+    openButton.hidden = open;
+    if (open && !wasOpen) closeButton.focus();
+    if (!open && wasOpen) openButton.focus();
+}
+openButton.addEventListener("click", () => {
+    history.pushState({ planner: true }, "", PLANNER_HASH);
+    showPlanner();
+});
+closeButton.addEventListener("click", () => {
+    if (history.state?.planner) return history.back();
+    history.replaceState(null, "", location.pathname + location.search);
+    showPlanner();
+});
+addEventListener("hashchange", showPlanner);
+showPlanner();
 new ResizeObserver(() => document.documentElement.style.setProperty("--panel-height", `${panel.offsetHeight}px`)).observe(panel);
 
 // #region state
@@ -559,7 +586,8 @@ function connectorLines(route) {
 }
 
 function fitPadding() {
-    const panel = document.querySelector(".panel").getBoundingClientRect();
+    if (document.getElementById("planner").hidden) return 60;
+    const panel = document.getElementById("planner").getBoundingClientRect();
     if (innerWidth <= 640) return { top: 60, right: 40, left: 40, bottom: panel.height + 40 };
     return { top: 60, right: 60, bottom: 60, left: panel.right - map.getContainer().getBoundingClientRect().left + 40 };
 }
@@ -768,6 +796,7 @@ activeRow = rows[0];
 // #endregion
 
 map.on("click", (event) => {
+    if (panel.hidden) return;
     const row = activeRow;
     setPoint(row, { lat: event.lngLat.lat, lng: event.lngLat.lng, label: null });
     activeRow = firstEmptyRow() ?? row;

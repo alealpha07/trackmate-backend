@@ -3,6 +3,7 @@ import { expect, logIn, STRINGS, test } from "./fixtures.js";
 test.beforeEach(async ({ page }) => {
     await logIn(page);
     await page.goto("/plan");
+    await page.locator("#open-planner").click();
 });
 
 test("the panel is a bottom sheet on the nav, the map credits sit on it", async ({ page }) => {

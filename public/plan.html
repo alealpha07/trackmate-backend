@@ -16,11 +16,13 @@
 </head>
 <body class="app planner" data-tab="navigate">
     <div id="map"></div>
+    <button id="open-planner" class="map-button" type="button"><span data-i18n="plan.open"></span></button>
 
-    <aside class="panel card">
+    <aside id="planner" class="panel card" aria-labelledby="planner-title" hidden>
         <header class="app-bar">
             <img class="app-icon" src="/img/icon.webp" alt="">
-            <h1 data-i18n="plan.title"></h1>
+            <h1 id="planner-title" data-i18n="plan.title"></h1>
+            <button id="close-planner" class="action" type="button" data-i18n-label="plan.close" data-i18n-title="plan.close"></button>
         </header>
 
         <div class="panel-body">

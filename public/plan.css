@@ -4,6 +4,16 @@ html, body { height: 100%; overflow: hidden; }
 .panel { position: absolute; z-index: 1; top: 16px; left: calc(var(--nav-left) + 16px); width: 360px; max-height: calc(100% - 32px);
          display: flex; flex-direction: column; box-shadow: var(--shadow-raised); }
 .panel .app-bar { flex: none; }
+.panel .app-bar h1 { flex: 1; }
+.app-bar .action { border: 0; background: none; color: inherit; cursor: pointer; }
+.map-button { position: absolute; z-index: 1; bottom: calc(var(--nav-bottom) + 40px); left: calc(50% + var(--nav-left) / 2);
+              transform: translateX(-50%); display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 20px;
+              border: 1px solid var(--divider); border-radius: var(--radius); background: var(--control); color: var(--primary-text);
+              box-shadow: var(--shadow-raised); font: 500 .875rem/1 var(--font); letter-spacing: .06em; text-transform: uppercase;
+              cursor: pointer; }
+.map-button:hover { background: var(--control-hover); }
+.map-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.map-button .icon { width: 20px; height: 20px; }
 .panel-body { overflow-y: auto; padding: 16px; display: grid; gap: 16px; align-content: start; scrollbar-width: thin; }
 
 .points { display: grid; gap: 8px; }
