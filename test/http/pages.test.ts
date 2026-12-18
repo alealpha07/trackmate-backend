@@ -8,7 +8,7 @@ import { client, signIn } from "../helpers/users.js";
 import { binary, createPost, createTrack, image, text } from "../helpers/data.js";
 
 const LEGAL_DIR = path.join(import.meta.dirname, "..", "..", "legal");
-const APP_PAGES = ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/friends", "/bookmarks", "/new-post", "/saved-tracks", "/travels", "/track-view", "/track-details"];
+const APP_PAGES = ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/friends", "/bookmarks", "/new-post", "/saved-tracks", "/travels", "/track-view", "/track-details", "/quests"];
 const SCRIPT_TITLE = `<script>alert("x")</script>`;
 
 const firstHeading = (name: string, language: string) =>

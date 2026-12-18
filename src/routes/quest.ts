@@ -64,21 +64,23 @@ router.put("/", isAuthenticated, async (request: Request, response: Response): P
         const quest = await prisma.quest.findFirst({ where: { id: questId, userId: (request.user as User).id } });
 
         if (!quest) {
-            return response.send(response.__("quest.errors.missing"));
+            return response.status(404).send(response.__("quest.errors.missing"));
         }
 
         if (quest.progress < quest.maxProgress) {
-            return response.send(response.__("quest.errors.uncompleted"));
+            return response.status(409).send(response.__("quest.errors.uncompleted"));
         }
 
         let user = await prisma.user.findUnique({ where: { id: (request.user as User).id } });
 
-        if (!user || user == undefined) {
-            return response.send(response.__("user.errors.missing"));
+        if (!user) {
+            return response.status(404).send(response.__("user.errors.missing"));
         }
 
-        const level = user.experience + quest.experience > MAX_EXP_PER_LEVEL ? user.level + 1 : user.level;
-        const experience = user.experience + quest.experience > MAX_EXP_PER_LEVEL ? 0 : user.experience + quest.experience;
+        // the surplus carries over into the next level
+        const total = user.experience + quest.experience;
+        const level = user.level + Math.floor(total / MAX_EXP_PER_LEVEL);
+        const experience = total % MAX_EXP_PER_LEVEL;
 
         await prisma.user.update({
             where: { id: (request.user as User).id },

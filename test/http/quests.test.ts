@@ -75,17 +75,21 @@ describe("quest progress", () => {
         expect(record.progress).toBe(0);
     });
 
-    test("collecting gives the experience once, and levels up past 1000", async () => {
+    test("collecting gives the experience once, and levels up at 1000 keeping the rest", async () => {
         const record = await prisma.quest.findFirstOrThrow({ where: { type: "RECORD_TRACK" } });
-        await rider.put("/quest").send({ id: record.id }).expect(200, text("en", "quest.errors.uncompleted"));
+        await rider.put("/quest").send({ id: record.id }).expect(409, text("en", "quest.errors.uncompleted"));
 
         await rider.put("/quest").send({ id: questId }).expect(200, text("en", "quest.success.collect"));
         expect(await prisma.user.findUniqueOrThrow({ where: { id: riderId } })).toMatchObject({ level: 0, experience: 200 });
-        await rider.put("/quest").send({ id: questId }).expect(200, text("en", "quest.errors.missing"));
+        await rider.put("/quest").send({ id: questId }).expect(404, text("en", "quest.errors.missing"));
 
         await prisma.user.update({ where: { id: riderId }, data: { experience: 990 } });
-        await prisma.quest.update({ where: { id: record.id }, data: { progress: 1 } });
+        await prisma.quest.update({ where: { id: record.id }, data: { progress: 1, experience: 30 } });
         await rider.put("/quest").send({ id: record.id }).expect(200);
-        expect(await prisma.user.findUniqueOrThrow({ where: { id: riderId } })).toMatchObject({ level: 1, experience: 0 });
+        expect(await prisma.user.findUniqueOrThrow({ where: { id: riderId } })).toMatchObject({ level: 1, experience: 20 });
+
+        const exact = await prisma.quest.create({ data: { userId: riderId, description: "x", experience: 980, maxProgress: 1, progress: 1, type: "RECORD_TRACK", vehicle: record.vehicle } });
+        await rider.put("/quest").send({ id: exact.id }).expect(200);
+        expect(await prisma.user.findUniqueOrThrow({ where: { id: riderId } })).toMatchObject({ level: 2, experience: 0 });
     });
 });

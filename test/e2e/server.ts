@@ -74,6 +74,21 @@ for (const username of SPARE_USERS) {
         data: { username, password: sparePassword, termsAcceptedAt: new Date(), vehicles: { create: [{ vehicle: "BICYCLE" }] } },
     });
 }
+// quests only come from the midnight job, so the quest page tests get fixed ones
+await prisma.user.update({
+    where: { username: "quester" },
+    data: {
+        level: 1,
+        experience: 950,
+        quests: {
+            create: [
+                { description: "", experience: 100, maxProgress: 1, progress: 1, type: "RECORD_TRACK", vehicle: "BICYCLE" },
+                { description: "", experience: 200, maxProgress: 50, progress: 12, type: "TRAVEL_DISTANCE", vehicle: "BICYCLE" },
+                { description: "", experience: 75, maxProgress: 3, progress: 0, type: "NAVIGATE_TRACK", vehicle: "CAR" },
+            ],
+        },
+    },
+});
 
 const port = Number(process.env.E2E_PORT);
 app.listen(port, "127.0.0.1", () => console.log(`e2e server on http://127.0.0.1:${port}`));

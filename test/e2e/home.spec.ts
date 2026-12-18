@@ -12,7 +12,7 @@ test("trending loads ten posts, then more at the end of the list", async ({ page
     await page.goto("/");
     await expect(page).toHaveURL(/\/home$/);
     const nav = page.getByRole("navigation", { name: en["nav.label"] });
-    await expect(nav.locator("a:not(.rail-logo)")).toHaveText([en["nav.home"], en["nav.search"], en["nav.navigate"], en["nav.profile"]]);
+    await expect(nav.locator("a:not(.rail-logo)")).toHaveText([en["nav.home"], en["nav.search"], en["nav.navigate"], en["nav.quests"], en["nav.profile"]]);
     await expect(nav.locator("a[aria-current=page]")).toHaveText(en["nav.home"]);
     await expect(tab(page, en["home.trending"])).toHaveAttribute("aria-selected", "true");
 

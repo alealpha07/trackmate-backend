@@ -96,7 +96,7 @@ describe("someone else's post", () => {
 
 describe("other people's data", () => {
     test("quests can't be collected by someone else", async () => {
-        await other.put("/quest").send({ id: questId }).expect(200, text("en", "quest.errors.missing"));
+        await other.put("/quest").send({ id: questId }).expect(404, text("en", "quest.errors.missing"));
         expect(await prisma.quest.count({ where: { id: questId } })).toBe(1);
     });
 
