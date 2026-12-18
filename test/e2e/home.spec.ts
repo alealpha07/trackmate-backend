@@ -64,6 +64,7 @@ test("a shared link opens the post over the feed", async ({ page, baseURL }) => 
     await page.goto(`/p/${id}`);
     await expect(page).toHaveURL(new RegExp(`/home\\?post=${id}$`));
     await expect(dialog(page).getByRole("heading", { name: "Shared ride" })).toBeVisible();
+    await expect(dialog(page).locator(".dots")).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toHaveCount(0);
     await expect(page).toHaveURL(/\/home$/);
@@ -71,4 +72,22 @@ test("a shared link opens the post over the feed", async ({ page, baseURL }) => 
     await page.goto("/p/999999");
     await expect(page.locator(".toast")).toHaveText(en["post.unavailable"]);
     await expect(page).toHaveURL(/\/home$/);
+});
+
+test("dots under a post's pictures show how many there are and which one is shown", async ({ page, baseURL }) => {
+    const pal = await otherUser(baseURL!, "pal");
+    const id = await createPost(pal.api, "Three views", "Flat and quiet", 3);
+    await logIn(page);
+    await page.goto(`/home?post=${id}`);
+    const post = dialog(page);
+    const dots = post.locator(".dots .dot");
+    await expect(dots).toHaveCount(3);
+    await expect(post.locator(".dot.current")).toHaveCount(1);
+    await expect(dots.nth(0)).toHaveClass(/current/);
+    await expect(post.getByRole("img", { name: "Picture 2 of 3" })).toHaveCount(1);
+    await post.getByRole("button", { name: en["post.next"] }).click();
+    await expect(dots.nth(1)).toHaveClass(/current/);
+    await expect(dots.nth(0)).not.toHaveClass(/current/);
+    await post.getByRole("button", { name: en["post.previous"] }).click();
+    await expect(dots.nth(0)).toHaveClass(/current/);
 });

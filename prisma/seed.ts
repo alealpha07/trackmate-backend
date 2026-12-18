@@ -26,7 +26,7 @@ interface TrackPoint extends LatLng {
 interface SeedPost {
     title: string;
     description: string;
-    image: string;
+    images: string[];
 }
 
 interface SeedTrack {
@@ -60,7 +60,7 @@ const USERS: SeedUser[] = [
                 post: {
                     title: "Morning ride to the Campus",
                     description: "From Economia in via Kennedy to the Campus. Cycle paths most of the way, 20 minutes and no traffic.",
-                    image: "post-campus.jpg",
+                    images: ["post-campus.jpg", "post-tardini.jpg"],
                 },
             },
             {
@@ -71,7 +71,7 @@ const USERS: SeedUser[] = [
                 post: {
                     title: "Matchday from the Parco Ducale",
                     description: "Across the river and through the centre to the Tardini. Leave early, the last bit gets busy before kick-off.",
-                    image: "post-tardini.jpg",
+                    images: ["post-tardini.jpg"],
                 },
             },
             { route: "parma-garibaldi-cittadella", name: "Piazza Garibaldi → Cittadella", vehicle: Vehicle.FOOT, kmh: 5 },
@@ -90,7 +90,7 @@ const USERS: SeedUser[] = [
                 post: {
                     title: "Duomo to Sempione on foot",
                     description: "Past the Castello and through Parco Sempione to the Arco della Pace. Perfect Sunday walk.",
-                    image: "post-duomo.jpg",
+                    images: ["post-duomo.jpg", "post-navigli.jpg", "post-brandenburg.jpg"],
                 },
             },
             {
@@ -101,7 +101,7 @@ const USERS: SeedUser[] = [
                 post: {
                     title: "After class to the Navigli",
                     description: "From Piazza Leonardo da Vinci down to the Darsena for an aperitivo. Mind the tram tracks.",
-                    image: "post-navigli.jpg",
+                    images: ["post-navigli.jpg"],
                 },
             },
             { route: "milano-centrale-duomo", name: "Centrale → Duomo", vehicle: Vehicle.BICYCLE, kmh: 14 },
@@ -120,7 +120,7 @@ const USERS: SeedUser[] = [
                 post: {
                     title: "Tor to Tempelhof",
                     description: "From the Brandenburger Tor through Kreuzberg to the old airfield. Bike lanes almost all the way.",
-                    image: "post-brandenburg.jpg",
+                    images: ["post-brandenburg.jpg"],
                 },
             },
             {
@@ -131,7 +131,7 @@ const USERS: SeedUser[] = [
                 post: {
                     title: "Alex to the East Side Gallery",
                     description: "Under the Fernsehturm and along the Spree to the longest stretch of the Wall still standing.",
-                    image: "post-spree.jpg",
+                    images: ["post-spree.jpg"],
                 },
             },
             { route: "berlin-siegessaeule-brandenburger-tor", name: "Siegessäule → Brandenburger Tor", vehicle: Vehicle.FOOT, kmh: 5 },
@@ -284,13 +284,15 @@ async function main() {
                         trackId: track.id,
                         title: seedTrack.post.title,
                         description: seedTrack.post.description,
-                        imageCount: 1,
+                        imageCount: seedTrack.post.images.length,
                         createdAt: new Date(Date.now() - (10 - u * 3 - t) * DAY_MS),
                     },
                 });
                 posts.set(seedTrack.route, post.id);
                 fs.mkdirSync(path.join(uploadsDir, "posts"), { recursive: true });
-                fs.copyFileSync(path.join(seedDir, seedTrack.post.image), path.join(uploadsDir, "posts", `${post.id}-0.jpg`));
+                for (const [i, image] of seedTrack.post.images.entries()) {
+                    fs.copyFileSync(path.join(seedDir, image), path.join(uploadsDir, "posts", `${post.id}-${i}.jpg`));
+                }
             }
         }
     }

@@ -145,6 +145,10 @@ hr { margin: 16px 0; border: 0; border-top: 1px solid var(--divider); }
 .carousel .post-action { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0, 0, 0, .45); color: #fff; }
 .carousel .previous { left: 8px; }
 .carousel .next { right: 8px; }
+.carousel:has(.dots) .post-action { top: calc(50% - 10px); }
+.carousel .dots { display: flex; justify-content: center; align-items: center; gap: 6px; height: 20px; }
+.carousel .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: .45; transition: all .2s; }
+.carousel .dot.current { width: 8px; height: 8px; background: var(--primary); opacity: 1; }
 .post-actions { display: flex; align-items: center; gap: 4px; margin: 0 -8px; }
 .post-actions .spacer { flex: 1; }
 .post-action { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
