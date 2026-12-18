@@ -1,12 +1,12 @@
-import { expect, Page, test as base } from "@playwright/test";
+import { APIRequestContext, expect, Page, request, test as base } from "@playwright/test";
 import { STRINGS } from "../../public/js/strings.js";
-import { RIDER } from "./seed.js";
+import { RIDER, SPARE_PASSWORD, SPARE_USERS } from "./seed.js";
 
 export { expect, STRINGS };
 export type Language = "en" | "it" | "de";
 
 // 1x1 transparent PNG, so the map loads without contacting Stadia
-const BLANK_TILE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
+export const BLANK_TILE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 // the pages show API errors themselves, the browser logs them too
 const API_ERROR = /^Failed to load resource: the server responded with a status of 4\d\d/;
 
@@ -47,11 +47,38 @@ export async function logIn(page: Page) {
     expect(response.ok()).toBe(true);
 }
 
+function spareUser(username: string) {
+    expect(SPARE_USERS, "add the user to SPARE_USERS in seed.ts").toContain(username);
+    return { username, password: SPARE_PASSWORD };
+}
+
 // a user of its own, for tests that change or delete the account
 export async function newUser(page: Page, username: string) {
-    const user = { username, password: "a-long-password" };
-    const registered = await page.request.post("/auth/register", { data: { ...user, confirmPassword: user.password, acceptTerms: true } });
-    expect(registered.ok()).toBe(true);
+    const user = spareUser(username);
     expect((await page.request.post("/auth/login", { data: user })).ok()).toBe(true);
     return user;
+}
+
+// another user, with a session of its own, so the page keeps the rider's
+export async function otherUser(baseURL: string, username: string) {
+    const api = await request.newContext({ baseURL });
+    expect((await api.post("/auth/login", { data: spareUser(username) })).ok()).toBe(true);
+    const { id } = await (await api.get("/auth/user")).json();
+    return { api, id: id as number, username };
+}
+
+export async function userId(api: APIRequestContext) {
+    return (await (await api.get("/auth/user")).json()).id as number;
+}
+
+export async function createPost(api: APIRequestContext, title: string, description = "Flat and quiet", images = 1) {
+    const track = await (await api.post("/track", { data: { name: title, vehicle: "bicycle" } })).json();
+    const post = await (await api.post("/post", { data: { id: track.id, title, description } })).json();
+    for (let i = 0; i < images; i++) {
+        const uploaded = await api.post(`/post/image?id=${post.id}`, {
+            multipart: { file: { name: "photo.png", mimeType: "image/png", buffer: BLANK_TILE } },
+        });
+        expect(uploaded.ok()).toBe(true);
+    }
+    return post.id as number;
 }

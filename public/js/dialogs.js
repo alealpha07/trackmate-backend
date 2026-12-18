@@ -4,16 +4,28 @@ const TOAST_MS = 4000;
 let idCount = 0;
 const uniqueId = (prefix) => `${prefix}-${++idCount}`;
 
+export function showModal(className, ...children) {
+    const dialog = document.createElement("dialog");
+    dialog.className = className ? `dialog ${className}` : "dialog";
+    // the content fills the dialog, so a click on the dialog itself is on the backdrop
+    dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => dialog.remove());
+    dialog.append(...children);
+    document.body.append(dialog);
+    dialog.showModal();
+    return dialog;
+}
+
 // like the app's AlertDialog: onConfirm may throw to show its message, or return false to stay open
 export function openDialog({ title, message, content = [], confirmLabel, danger = false, onConfirm }) {
-    const dialog = document.createElement("dialog");
-    dialog.className = "dialog";
     const form = document.createElement("form");
+    let dialog = null;
 
     const heading = document.createElement("h2");
     heading.id = uniqueId("dialog-title");
     heading.textContent = title;
-    dialog.setAttribute("aria-labelledby", heading.id);
     form.append(heading);
     if (message) {
         const text = document.createElement("p");
@@ -60,15 +72,8 @@ export function openDialog({ title, message, content = [], confirmLabel, danger 
             confirm.disabled = false;
         }
     });
-    // the form fills the dialog, so a click on the dialog itself is on the backdrop
-    dialog.addEventListener("click", (event) => {
-        if (event.target === dialog) dialog.close();
-    });
-    dialog.addEventListener("close", () => dialog.remove());
-
-    dialog.append(form);
-    document.body.append(dialog);
-    dialog.showModal();
+    dialog = showModal("", form);
+    dialog.setAttribute("aria-labelledby", heading.id);
     return dialog;
 }
 
@@ -98,13 +103,15 @@ export function chooseOption({ title, options, current }) {
     });
 }
 
-export function textField({ label, type = "text", autocomplete, required = true }) {
+export function textField({ label, type = "text", autocomplete, required = true, multiline = false, value = "", maxLength }) {
     const group = document.createElement("div");
     group.className = "field-group";
-    const input = document.createElement("input");
+    const input = document.createElement(multiline ? "textarea" : "input");
     input.id = uniqueId("field");
-    input.type = type;
+    if (!multiline) input.type = type;
     input.required = required;
+    input.value = value;
+    if (maxLength) input.maxLength = maxLength;
     if (autocomplete) input.autocomplete = autocomplete;
     const caption = document.createElement("label");
     caption.htmlFor = input.id;

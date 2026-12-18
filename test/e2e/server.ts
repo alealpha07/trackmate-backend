@@ -2,7 +2,7 @@ import { execFileSync } from "child_process";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { RIDER } from "./seed.js";
+import { RIDER, SPARE_PASSWORD, SPARE_USERS } from "./seed.js";
 
 const BACKEND_DIR = path.join(import.meta.dirname, "..", "..");
 const OSM_FIXTURES = path.join(BACKEND_DIR, "test", "fixtures", "osm");
@@ -68,6 +68,12 @@ await prisma.user.create({
         vehicles: { create: [{ vehicle: "BICYCLE" }] },
     },
 });
+const sparePassword = await hashPassword(SPARE_PASSWORD);
+for (const username of SPARE_USERS) {
+    await prisma.user.create({
+        data: { username, password: sparePassword, termsAcceptedAt: new Date(), vehicles: { create: [{ vehicle: "BICYCLE" }] } },
+    });
+}
 
 const port = Number(process.env.E2E_PORT);
 app.listen(port, "127.0.0.1", () => console.log(`e2e server on http://127.0.0.1:${port}`));

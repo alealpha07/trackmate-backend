@@ -175,7 +175,7 @@ test("the nav links the tabs and marks the open one", async ({ page }) => {
     await logIn(page);
     await page.goto("/settings");
     const nav = page.getByRole("navigation", { name: en["nav.label"] });
-    await expect(nav.locator("a[aria-current=page]")).toHaveCount(0);
+    await expect(nav.locator("a[aria-current=page]")).toHaveText(en["nav.profile"]);
     await nav.getByRole("link", { name: en["nav.navigate"] }).click();
     await expect(page).toHaveURL(/\/plan$/);
     await expect(nav.locator("a[aria-current=page]")).toHaveText(en["nav.navigate"]);

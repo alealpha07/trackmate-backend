@@ -89,6 +89,46 @@ export function t(key, ...args) {
     return text.replace(/\{(\d+)\}/g, (match, i) => (i < args.length ? String(args[i]) : match));
 }
 
+const pluralRules = new Intl.PluralRules(LANGUAGE);
+
+// the strings have only "one" and "other", like the app's plurals
+export function tn(key, count) {
+    return t(`${key}.${pluralRules.select(count) === "one" ? "one" : "other"}`, count);
+}
+
+export function formatNumber(value, digits = 0) {
+    return new Intl.NumberFormat(LANGUAGE, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+}
+
+let userRequest = null;
+
+export function currentUser() {
+    userRequest ??= api("GET", "/auth/user");
+    return userRequest;
+}
+
+// the app's ImageUtils.compressImage: at most 1920 px a side, lower JPEG quality until under 2 MB
+const MAX_IMAGE_SIDE = 1920;
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MIN_JPEG_QUALITY = 0.3;
+
+export async function compressImage(file) {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    let quality = 0.9;
+    let blob;
+    do {
+        blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+        quality -= 0.1;
+    } while (blob.size > MAX_IMAGE_BYTES && quality > MIN_JPEG_QUALITY);
+    return blob;
+}
+
 export function legalUrl(page) {
     return `/${page}?lang=${LANGUAGE}`;
 }

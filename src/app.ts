@@ -37,7 +37,7 @@ const TESTING = process.env.NODE_ENV === "test";
 // same as HOME in public/js/common.js
 const HOME = "/plan";
 const LOGIN_PAGES = ["/login", "/register"];
-const APP_PAGES = ["/plan", "/settings"];
+const APP_PAGES = ["/plan", "/settings", "/profile", "/edit-profile", "/friends"];
 const LOCALES_DIRECTORY = path.resolve(import.meta.dirname, "..", 'locales');
 const LOCALES = fs.readdirSync(LOCALES_DIRECTORY)
     .filter(file => !fs.statSync(path.join(LOCALES_DIRECTORY, file)).isDirectory())

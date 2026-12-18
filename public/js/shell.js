@@ -4,6 +4,7 @@ import { ICONS } from "./icons.js";
 // a tab joins the nav once its page exists
 const TABS = [
     { id: "navigate", href: "/plan", label: "nav.navigate" },
+    { id: "profile", href: "/profile", label: "nav.profile" },
 ];
 
 function navLink(tab, current) {

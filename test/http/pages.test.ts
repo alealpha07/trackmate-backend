@@ -134,12 +134,12 @@ describe("headers and the front door", () => {
     });
 
     test("the pages send each other's visitors on, so they never ask /auth/user", async () => {
-        for (const page of ["/plan", "/settings"]) {
+        for (const page of ["/plan", "/settings", "/profile", "/edit-profile", "/friends"]) {
             await client(app).get(page).redirects(0).expect(302).expect("Location", "/login");
         }
         await client(app).get("/register").expect(200).expect("Content-Type", /^text\/html/);
         const { agent } = await signIn(app, "returning");
-        for (const page of ["/plan", "/settings"]) {
+        for (const page of ["/plan", "/settings", "/profile", "/edit-profile", "/friends"]) {
             await agent.get(page).expect(200).expect("Content-Type", /^text\/html/);
         }
         for (const page of ["/login", "/register"]) {
