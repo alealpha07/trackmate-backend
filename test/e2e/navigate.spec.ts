@@ -4,7 +4,7 @@ const en = STRINGS.en;
 
 test.beforeEach(async ({ page }) => {
     await logIn(page);
-    await page.goto("/plan");
+    await page.goto("/web/plan");
 });
 
 
@@ -18,7 +18,7 @@ test("opens on the map under the Navigate bar, with the planner behind Plan rout
     await expect(page.locator(".map-pin")).toHaveCount(0);
 
     await open.click();
-    await expect(page).toHaveURL(/\/plan#route$/);
+    await expect(page).toHaveURL(/\/web\/plan#route$/);
     await expect(page.locator("#planner")).toBeVisible();
     await expect(open).toBeHidden();
 });
@@ -33,19 +33,19 @@ test("closing keeps the planned route; back closes too", async ({ page }) => {
     await expect(page.locator("#distance")).not.toBeEmpty();
 
     await page.getByRole("button", { name: en["plan.close"] }).click();
-    await expect(page).toHaveURL(/\/plan$/);
+    await expect(page).toHaveURL(/\/web\/plan$/);
     await expect(page.locator("#planner")).toBeHidden();
     await expect(page.locator(".map-pin")).toHaveCount(2);
 
     await page.locator("#open-planner").click();
     await expect(page.locator("#start-input")).toHaveValue("44.78150, 9.84600");
     await page.goBack();
-    await expect(page).toHaveURL(/\/plan$/);
+    await expect(page).toHaveURL(/\/web\/plan$/);
     await expect(page.locator("#planner")).toBeHidden();
 });
 
 test("a link to #route opens the planner", async ({ page }) => {
-    await page.goto("/plan#route");
+    await page.goto("/web/plan#route");
     await expect(page.locator("#planner")).toBeVisible();
     await page.getByRole("button", { name: en["plan.close"] }).click();
     await expect(page.locator("#planner")).toBeHidden();

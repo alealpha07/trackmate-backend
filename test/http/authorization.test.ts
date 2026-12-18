@@ -10,20 +10,23 @@ import track from "../../src/routes/track.js";
 import search from "../../src/routes/search.js";
 import route from "../../src/routes/route.js";
 import vehicle from "../../src/routes/vehicle.js";
-import share from "../../src/routes/share.js";
-import legal from "../../src/routes/legal.js";
+import views from "../../src/web/index.js";
+import share from "../../src/web/share.js";
+import legal from "../../src/web/legal.js";
 import { client, Client, signIn } from "../helpers/users.js";
 import { image, text, trackJson } from "../helpers/data.js";
 
 const MOUNTS: [Router, string][] = [
     [auth, "/auth"], [user, "/user"], [friend, "/friend"], [post, "/post"], [quest, "/quest"], [track, "/track"],
-    [search, "/search"], [route, "/route"], [vehicle, "/vehicle"], [legal, ""], [share, ""],
+    [search, "/search"], [route, "/route"], [vehicle, "/vehicle"], [views, ""], [legal, ""], [share, ""],
 ];
 
 // a new route goes in one of these two lists
 const PUBLIC = [
-    "GET /", "GET /login", "GET /register", "GET /home", "GET /find", "GET /plan", "GET /settings", "GET /profile",
-    "GET /edit-profile", "GET /friends", "GET /bookmarks", "GET /new-post", "GET /saved-tracks", "GET /travels", "GET /track-view", "GET /track-details", "GET /quests", "GET /privacy", "GET /terms", "GET /.well-known/assetlinks.json",
+    "GET /", "GET /login", "GET /register", "GET /credits", "GET /web/home", "GET /web/search", "GET /web/plan",
+    "GET /web/settings", "GET /web/profile", "GET /web/profile/edit", "GET /web/friends", "GET /web/bookmarks",
+    "GET /web/post/new", "GET /web/saved-tracks", "GET /web/travels", "GET /web/track", "GET /web/track/details",
+    "GET /web/quests", "GET /privacy", "GET /terms", "GET /.well-known/assetlinks.json",
     "GET /p/:id", "GET /p/:id/image",
     "POST /auth/register", "POST /auth/login", "POST /auth/logout",
 ];

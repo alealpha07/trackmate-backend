@@ -3,7 +3,7 @@ import { createTrack, createTravel, expect, logIn, newUser, STRINGS, test } from
 test.describe("the planner", () => {
     test.beforeEach(async ({ page }) => {
         await logIn(page);
-        await page.goto("/plan");
+        await page.goto("/web/plan");
         await page.locator("#open-planner").click();
     });
 
@@ -49,7 +49,7 @@ test.describe("the planner", () => {
 test("the track card is a sheet on the nav, the map credits sit on it", async ({ page }) => {
     await newUser(page, "viewer");
     const id = await createTrack(page.request, "Phone lane");
-    await page.goto(`/track-view?id=${id}`);
+    await page.goto(`/web/track?id=${id}`);
     await expect(page.getByRole("heading", { level: 2 })).toHaveText("Phone lane");
     const viewport = page.viewportSize()!;
     const nav = (await page.getByRole("navigation", { name: STRINGS.en["nav.label"] }).boundingBox())!;
@@ -65,7 +65,7 @@ test("the fullscreen speed map covers the app bar and the nav", async ({ page })
     await newUser(page, "explorer");
     const id = await createTrack(page.request, "Phone loop");
     await createTravel(page.request, id, 400, 30, 20, { speeds: [5, 15, 25] });
-    await page.goto(`/track-details?id=${id}`);
+    await page.goto(`/web/track/details?id=${id}`);
     await page.getByRole("button", { name: STRINGS.en["map.fullscreenOpen"] }).click();
     const viewport = page.viewportSize()!;
     await expect.poll(async () => (await page.locator("#speed-map-section").boundingBox())).toEqual({ x: 0, y: 0, ...viewport });

@@ -5,18 +5,18 @@ const image = (name: string) => ({ name, mimeType: "image/png", buffer: BLANK_TI
 
 test("without a saved track there is nothing to post", async ({ page }) => {
     await newUser(page, "trackless");
-    await page.goto("/profile");
+    await page.goto("/web/profile");
     await page.getByRole("link", { name: en["post.new"] }).click();
-    await expect(page).toHaveURL(/\/new-post$/);
+    await expect(page).toHaveURL(/\/web\/post\/new$/);
     await expect(page.locator("#no-tracks")).toBeVisible();
-    await expect(page.locator("#no-tracks a")).toHaveAttribute("href", "/plan");
+    await expect(page.locator("#no-tracks a")).toHaveAttribute("href", "/web/plan");
     await expect(page.getByRole("button", { name: en["post.create"] })).toBeDisabled();
 });
 
 test("a post needs one to ten images, then shows on the profile", async ({ page }) => {
     await newUser(page, "creator");
     expect((await page.request.post("/track", { data: { name: "Lakeside", vehicle: "bicycle" } })).ok()).toBe(true);
-    await page.goto("/new-post");
+    await page.goto("/web/post/new");
     await expect(page.getByLabel(en["post.chooseTrack"])).toHaveValue(/\d+/);
     await expect(page.getByLabel(en["post.chooseTrack"]).locator("option")).toHaveText(["Lakeside"]);
     await page.getByLabel(en["post.titleHint"]).fill("Lakeside ride");
@@ -34,7 +34,7 @@ test("a post needs one to ten images, then shows on the profile", async ({ page 
     await expect(page.locator("#preview img")).toHaveCount(2);
 
     await create.click();
-    await expect(page).toHaveURL(/\/profile$/);
+    await expect(page).toHaveURL(/\/web\/profile$/);
     await expect(page.locator(".toast")).toHaveText(en["post.created"]);
     await expect(page.getByRole("button", { name: "Lakeside ride" })).toBeVisible();
     const posts = await (await page.request.get(`/post/user?id=${await userId(page.request)}`)).json();

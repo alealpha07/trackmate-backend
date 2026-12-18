@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, test } from "vitest";
-import { STRINGS } from "../../public/js/strings.js";
+import { STRINGS } from "../../web/lib/strings.js";
 
 const ROOT = path.join(import.meta.dirname, "..", "..");
 const LANGUAGES = ["en", "it", "de"];

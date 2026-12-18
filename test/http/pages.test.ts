@@ -8,7 +8,8 @@ import { client, signIn } from "../helpers/users.js";
 import { binary, createPost, createTrack, image, text } from "../helpers/data.js";
 
 const LEGAL_DIR = path.join(import.meta.dirname, "..", "..", "legal");
-const APP_PAGES = ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/friends", "/bookmarks", "/new-post", "/saved-tracks", "/travels", "/track-view", "/track-details", "/quests"];
+const APP_PAGES = ["/web/home", "/web/search", "/web/plan", "/web/settings", "/web/profile", "/web/profile/edit", "/web/friends",
+    "/web/bookmarks", "/web/post/new", "/web/saved-tracks", "/web/travels", "/web/track", "/web/track/details", "/web/quests"];
 const SCRIPT_TITLE = `<script>alert("x")</script>`;
 
 const firstHeading = (name: string, language: string) =>
@@ -59,8 +60,8 @@ describe("shared posts, /p/:id", () => {
 
     test("users get the post in the web app's feed", async () => {
         const { agent } = await signIn(app, "linkreader");
-        await agent.get(`/p/${pictureId}`).redirects(0).expect(302).expect("Location", `/home?post=${pictureId}`);
-        await agent.get("/p/999999").redirects(0).expect(302).expect("Location", "/home?post=999999");
+        await agent.get(`/p/${pictureId}`).redirects(0).expect(302).expect("Location", `/web/home?post=${pictureId}`);
+        await agent.get("/p/999999").redirects(0).expect(302).expect("Location", "/web/home?post=999999");
         await agent.get("/p/abc").expect(404);
     });
 
@@ -141,7 +142,7 @@ describe("headers and the front door", () => {
     test("/ sends visitors to the login and users to the home feed", async () => {
         await client(app).get("/").redirects(0).expect(302).expect("Location", "/login");
         const { agent } = await signIn(app, "visitor");
-        await agent.get("/").redirects(0).expect(302).expect("Location", "/home");
+        await agent.get("/").redirects(0).expect(302).expect("Location", "/web/home");
         await client(app).get("/login").expect(200).expect("Content-Type", /^text\/html/);
     });
 
@@ -155,8 +156,21 @@ describe("headers and the front door", () => {
             await agent.get(page).expect(200).expect("Content-Type", /^text\/html/);
         }
         for (const page of ["/login", "/register"]) {
-            await agent.get(page).redirects(0).expect(302).expect("Location", "/home");
+            await agent.get(page).redirects(0).expect(302).expect("Location", "/web/home");
         }
+    });
+
+    test("the pages live under /web, apart from the API", async () => {
+        const { agent } = await signIn(app, "mover");
+        for (const old of ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/new-post", "/track-view", "/track-details", "/quests"]) {
+            await agent.get(old).expect(404);
+        }
+        await agent.get("/web/lib/common.js").expect(200).expect("Content-Type", /javascript/);
+        await agent.get("/web/home/page.js").expect(200).expect("Content-Type", /javascript/);
+        await agent.get("/web/plan/page.css").expect(200).expect("Content-Type", /css/);
+        await agent.get("/web/home/page.html").expect(404);
+        await agent.get("/img/icon.webp").expect(200);
+        await agent.get("/auth/user").expect(200);
     });
 
     test("bodies that are too large or broken", async () => {

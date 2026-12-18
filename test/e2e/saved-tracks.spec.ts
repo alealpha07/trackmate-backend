@@ -8,9 +8,9 @@ test("saved tracks open from Navigate: stats, edit, delete and ▲", async ({ pa
     await createTravel(page.request, loop, 754.3, 22, 19.27);
     await createTrack(page.request, "Old road");
 
-    await page.goto("/plan");
+    await page.goto("/web/plan");
     await page.getByRole("link", { name: en["tracks.title"] }).click();
-    await expect(page).toHaveURL(/\/saved-tracks$/);
+    await expect(page).toHaveURL(/\/web\/saved-tracks$/);
     await expect(page.locator("h1")).toHaveText(en["tracks.title"]);
     const nav = page.getByRole("navigation", { name: en["nav.label"] });
     await expect(nav.locator("a[aria-current=page]")).toHaveText(en["nav.navigate"]);
@@ -38,7 +38,7 @@ test("saved tracks open from Navigate: stats, edit, delete and ▲", async ({ pa
     await expect(page.locator(".track-item")).toHaveCount(1);
 
     await row("Canal ring").getByRole("link", { name: `${en["tracks.open"]}: Canal ring` }).click();
-    await expect(page).toHaveURL(`/track-view?id=${loop}`);
+    await expect(page).toHaveURL(`/web/track?id=${loop}`);
     await expect(page.getByRole("heading", { level: 2 })).toHaveText("Canal ring");
 });
 
@@ -51,7 +51,7 @@ test("a class the server refuses keeps the dialog open with its message", async 
     const pal = await otherUser(baseURL!, "viewer");
     await createTravel(pal.api, shared, 300, 20, 15);
 
-    await page.goto("/saved-tracks");
+    await page.goto("/web/saved-tracks");
     await page.getByRole("button", { name: `${en["tracks.edit"]}: Shared hill` }).click();
     const dialog = page.locator("dialog[open]");
     await dialog.getByLabel(en["plan.vehicle"]).selectOption("foot");

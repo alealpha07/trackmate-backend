@@ -4,10 +4,10 @@ const en = STRINGS.en;
 
 test("the quests tab shows the level and the quests, and collecting levels up", async ({ page }) => {
     await newUser(page, "quester");
-    await page.goto("/home");
+    await page.goto("/web/home");
     const nav = page.getByRole("navigation", { name: en["nav.label"] });
     await nav.getByRole("link", { name: en["nav.quests"] }).click();
-    await expect(page).toHaveURL(/\/quests$/);
+    await expect(page).toHaveURL(/\/web\/quests$/);
     await expect(nav.locator("a[aria-current=page]")).toHaveText(en["nav.quests"]);
 
     await expect(page.locator("#level-title")).toHaveText("Current level: 1");
@@ -33,7 +33,7 @@ test("the quests tab shows the level and the quests, and collecting levels up", 
 
 test("without quests the page says when new ones come", async ({ page }) => {
     await newUser(page, "idler");
-    await page.goto("/quests");
+    await page.goto("/web/quests");
     await expect(page.locator("#level-title")).toHaveText("Current level: 0");
     await expect(page.locator(".level-circle")).toHaveText(["0", "1", "2"]);
     await expect(page.locator(".level-circle.reached")).toHaveText(["0"]);
@@ -44,7 +44,7 @@ test("without quests the page says when new ones come", async ({ page }) => {
 test("the quests page is in the page language", async ({ page }) => {
     await logIn(page);
     await page.addInitScript(() => localStorage.setItem("trackmate.language", "it"));
-    await page.goto("/quests");
+    await page.goto("/web/quests");
     await expect(page.locator("h1")).toHaveText(STRINGS.it["nav.quests"]);
     await expect(page.locator("#level-title")).toHaveText("Livello attuale: 0");
 });

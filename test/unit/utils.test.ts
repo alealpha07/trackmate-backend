@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { canSeeRoute, parseId, prisma, sanitizeParams } from "../../src/utils.js";
-import { escapeHtml } from "../../src/pages.js";
+import { escapeHtml } from "../../src/web/pages.js";
 
 describe("parseId", () => {
     test("positive 32-bit integers", () => {

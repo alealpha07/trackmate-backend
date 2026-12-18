@@ -6,10 +6,10 @@ test("finds posts and users as you type, and keeps the query", async ({ page, ba
     const pal = await otherUser(baseURL!, "pal");
     await createPost(pal.api, "Quokka loop", "Round the island");
     await logIn(page);
-    await page.goto("/home");
+    await page.goto("/web/home");
     const nav = page.getByRole("navigation", { name: en["nav.label"] });
     await nav.getByRole("link", { name: en["nav.search"] }).click();
-    await expect(page).toHaveURL(/\/find$/);
+    await expect(page).toHaveURL(/\/web\/search$/);
     await expect(nav.locator("a[aria-current=page]")).toHaveText(en["nav.search"]);
     const input = page.getByRole("searchbox", { name: en["nav.search"] });
     await expect(input).toBeFocused();
@@ -32,9 +32,9 @@ test("finds posts and users as you type, and keeps the query", async ({ page, ba
 
     await input.fill("pal");
     await page.getByRole("link", { name: `${en["search.viewProfile"]}: pal` }).click();
-    await expect(page).toHaveURL(new RegExp(`/profile\\?id=${pal.id}$`));
+    await expect(page).toHaveURL(new RegExp(`/web/profile\\?id=${pal.id}$`));
     await page.goBack();
-    await expect(page).toHaveURL(/\/find\?q=pal$/);
+    await expect(page).toHaveURL(/\/web\/search\?q=pal$/);
     await expect(input).toHaveValue("pal");
     await expect(page.getByRole("link", { name: `${en["search.viewProfile"]}: pal` })).toBeVisible();
 

@@ -8,9 +8,9 @@ test("saved posts open from the profile, and an unsaved one leaves the grid", as
     await newUser(page, "saver");
     expect((await page.request.post("/post/save", { data: { id } })).ok()).toBe(true);
 
-    await page.goto("/profile");
+    await page.goto("/web/profile");
     await page.getByRole("link", { name: en["bookmarks.title"] }).click();
-    await expect(page).toHaveURL(/\/bookmarks$/);
+    await expect(page).toHaveURL(/\/web\/bookmarks$/);
     await expect(page.locator("h1")).toHaveText(en["bookmarks.title"]);
     const nav = page.getByRole("navigation", { name: en["nav.label"] });
     await expect(nav.locator("a[aria-current=page]")).toHaveText(en["nav.profile"]);

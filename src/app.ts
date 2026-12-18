@@ -21,8 +21,9 @@ import track from "./routes/track.js";
 import search from "./routes/search.js";
 import route from "./routes/route.js";
 import vehicle from "./routes/vehicle.js";
-import share from "./routes/share.js";
-import legal from "./routes/legal.js";
+import views from "./web/index.js";
+import share from "./web/share.js";
+import legal from "./web/legal.js";
 // #endregion 
 
 // #region inizialization
@@ -34,11 +35,6 @@ if (!SESSION_SECRET || SESSION_SECRET.length < MIN_SECRET_LENGTH) throw (`SESSIO
 const COOKIE_SECRET = process.env.COOKIE_SECRET;
 if (!COOKIE_SECRET || COOKIE_SECRET.length < MIN_SECRET_LENGTH) throw (`COOKIE_SECRET is required, at least ${MIN_SECRET_LENGTH} characters`);
 const TESTING = process.env.NODE_ENV === "test";
-// same as HOME in public/js/common.js
-const HOME = "/home";
-const LOGIN_PAGES = ["/login", "/register"];
-// /find, because /search is the search API
-const APP_PAGES = ["/home", "/find", "/plan", "/settings", "/profile", "/edit-profile", "/friends", "/bookmarks", "/new-post", "/saved-tracks", "/travels", "/track-view", "/track-details", "/quests"];
 const LOCALES_DIRECTORY = path.resolve(import.meta.dirname, "..", 'locales');
 const LOCALES = fs.readdirSync(LOCALES_DIRECTORY)
     .filter(file => !fs.statSync(path.join(LOCALES_DIRECTORY, file)).isDirectory())
@@ -91,21 +87,7 @@ app.use(session({
 app.use(cookieParser(COOKIE_SECRET));
 app.use(passport.initialize());
 app.use(passport.session());
-// decided here, so the pages never ask /auth/user and log a 401
-for (const page of LOGIN_PAGES) app.get(page, (request, response, next) => (request.isAuthenticated() ? response.redirect(HOME) : next()));
-for (const page of APP_PAGES) app.get(page, (request, response, next) => (request.isAuthenticated() ? next() : response.redirect("/login")));
-app.use(express.static(path.join(import.meta.dirname, "..", "public"), { extensions: ["html"] }));
-// served from here so browsers never contact Google Fonts or a CDN (GDPR)
-const vendor = (pkg: string) => express.static(path.join(import.meta.dirname, "..", "node_modules", pkg));
-app.use("/vendor/maplibre-gl", vendor("maplibre-gl/dist"));
-// the licence is at the package root, outside dist
-app.use("/vendor/maplibre-gl/LICENSE.txt", (request, response) =>
-    response.type("text/plain").sendFile(path.join(import.meta.dirname, "..", "node_modules", "maplibre-gl", "LICENSE.txt")));
-app.use("/vendor/roboto", vendor("@fontsource/roboto"));
-app.use("/vendor/chart.js", vendor("chart.js/dist"));
-app.use("/vendor/chart.js/LICENSE.md", (request, response) =>
-    response.type("text/plain").sendFile(path.join(import.meta.dirname, "..", "node_modules", "chart.js", "LICENSE.md")));
-app.get("/", (request, response) => response.redirect(request.isAuthenticated() ? HOME : "/login"));
+app.use(views);
 app.use(apiLimit);
 
 // #endregion
@@ -120,7 +102,7 @@ app.use("/track", track);
 app.use("/search", search);
 app.use("/route", route);
 app.use("/vehicle", vehicle);
-// public: assetlinks.json, shared post pages, privacy notice and terms
+// public pages the app links to: assetlinks.json, shared post pages, privacy notice and terms
 app.use("/", legal);
 app.use("/", share);
 

@@ -10,9 +10,9 @@ test("travel history opens from the profile; delete asks first; ▲ is off once 
     await createTravel(page.request, closed, 600, 10, 8);
     expect((await page.request.delete(`/track?id=${closed}`)).ok()).toBe(true);
 
-    await page.goto("/profile");
+    await page.goto("/web/profile");
     await page.getByRole("link", { name: en["travels.title"] }).click();
-    await expect(page).toHaveURL(/\/travels$/);
+    await expect(page).toHaveURL(/\/web\/travels$/);
     await expect(page.locator("h1")).toHaveText(en["travels.title"]);
 
     const row = page.locator(".track-item").filter({ hasText: "River path" });
@@ -20,7 +20,7 @@ test("travel history opens from the profile; delete asks first; ▲ is off once 
     await expect(row).toContainText("Max speed: 19.40 km/h");
     await expect(row).toContainText("Avg speed: 15.80 km/h");
     await expect(row).toContainText(/Date: \d\d\/\d\d\/\d{4}/);
-    await expect(row.getByRole("link", { name: `${en["tracks.open"]}: River path` })).toHaveAttribute("href", `/track-view?id=${river}`);
+    await expect(row.getByRole("link", { name: `${en["tracks.open"]}: River path` })).toHaveAttribute("href", `/web/track?id=${river}`);
 
     const orphan = page.locator(".track-item").filter({ hasNotText: "River path" });
     await expect(orphan.getByRole("button", { name: new RegExp(en["tracks.open"]) })).toBeDisabled();

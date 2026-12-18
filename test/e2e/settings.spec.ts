@@ -19,7 +19,7 @@ const dialog = (page: Page) => page.locator("dialog[open]");
 test.describe("as the rider", () => {
     test.beforeEach(async ({ page }) => {
         await logIn(page);
-        await page.goto("/settings");
+        await page.goto("/web/settings");
         await expect(page.locator("h1")).toHaveText(en["settings.title"]);
     });
 
@@ -34,7 +34,7 @@ test.describe("as the rider", () => {
         await page.getByRole("link", { name: en["settings.credits"] }).click();
         await expect(page.locator("h1")).toHaveText(en["credits.title"]);
         await page.locator("#back").click();
-        await expect(page).toHaveURL(/\/settings$/);
+        await expect(page).toHaveURL(/\/web\/settings$/);
     });
 
     test("the language is kept across reloads and pages, and reaches the server", async ({ page }) => {
@@ -45,16 +45,16 @@ test.describe("as the rider", () => {
         await expect(page.getByRole("link", { name: STRINGS.it["legal.privacy"] })).toHaveAttribute("href", "/privacy?lang=it");
 
         const vehicles = page.waitForRequest("**/vehicle");
-        await page.goto("/plan");
+        await page.goto("/web/plan");
         expect((await vehicles).headers()["accept-language"]).toBe("it");
         await expect(page.locator("h1")).toHaveText(STRINGS.it["nav.navigate"]);
 
         await page.goto("/login");
-        await expect(page).toHaveURL(/\/home$/);
+        await expect(page).toHaveURL(/\/web\/home$/);
         await page.goto("/credits");
         await expect(page.locator("html")).toHaveAttribute("lang", "it");
 
-        await page.goto("/settings");
+        await page.goto("/web/settings");
         await choose(page, "#language", STRINGS.it["settings.systemDefault"]);
         await expect(page.locator("h1")).toHaveText(en["settings.title"]);
     });
@@ -71,7 +71,7 @@ test.describe("as the rider", () => {
         await page.goto("/privacy");
         expect(await background(page)).toBe(DARK_BACKGROUND);
 
-        await page.goto("/settings");
+        await page.goto("/web/settings");
         await choose(page, "#theme", en["settings.systemDefault"]);
         await expect(page.locator("html")).not.toHaveAttribute("data-theme");
         expect(await background(page)).toBe(LIGHT_BACKGROUND);
@@ -114,14 +114,14 @@ test.describe("as the rider", () => {
     test("log out goes back to the login page", async ({ page }) => {
         await page.locator("#logout").click();
         await expect(page).toHaveURL(/\/login$/);
-        await page.goto("/settings");
+        await page.goto("/web/settings");
         await expect(page).toHaveURL(/\/login$/);
     });
 });
 
 test("a changed password works at the next login", async ({ page }) => {
     const user = await newUser(page, "changer");
-    await page.goto("/settings");
+    await page.goto("/web/settings");
     await page.locator("#change-password").click();
     await dialog(page).getByLabel(en["password.old"]).fill(user.password);
     await dialog(page).getByLabel(en["password.new"]).fill("a-new-long-password");
@@ -137,7 +137,7 @@ test("a changed password works at the next login", async ({ page }) => {
 
 test("deleting the account needs the password, then logs out for good", async ({ page }) => {
     const user = await newUser(page, "leaver");
-    await page.goto("/settings");
+    await page.goto("/web/settings");
     await page.locator("#delete-account").click();
     await expect(dialog(page)).toContainText(en["deleteAccount.message"]);
     const password = dialog(page).getByLabel(en["auth.password"]);
@@ -173,11 +173,11 @@ test.describe("a German browser", () => {
 
 test("the nav links the tabs and marks the open one", async ({ page }) => {
     await logIn(page);
-    await page.goto("/settings");
+    await page.goto("/web/settings");
     const nav = page.getByRole("navigation", { name: en["nav.label"] });
     await expect(nav.locator("a[aria-current=page]")).toHaveText(en["nav.profile"]);
     await nav.getByRole("link", { name: en["nav.navigate"] }).click();
-    await expect(page).toHaveURL(/\/plan$/);
+    await expect(page).toHaveURL(/\/web\/plan$/);
     await expect(nav.locator("a[aria-current=page]")).toHaveText(en["nav.navigate"]);
 
     const rail = (await nav.boundingBox())!;

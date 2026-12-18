@@ -24,7 +24,7 @@ test("the details page compares speeds, shows times, the speed map and the top 1
     await createTravel(rival.api, id, 250, 80, 50);
     await createTravel(rival.api, id, 200, 90, 60, { vehicle: "motorcycle" });
 
-    await page.goto(`/track-details?id=${id}`);
+    await page.goto(`/web/track/details?id=${id}`);
     await expect(page.locator("h1")).toHaveText(en["details.title"]);
     await expect(page.locator("#track-name")).toHaveText("Ridge road");
     await expect(page.locator("#track-vehicle")).toHaveText("Vehicle: Car or Motorcycle");
@@ -49,7 +49,7 @@ test("the details page compares speeds, shows times, the speed map and the top 1
 
     const rows = page.locator("#leaderboard a");
     await expect(rows).toHaveText([`${rival.username}00:04:10`, `${owner.username}00:04:40`]);
-    await expect(rows.first()).toHaveAttribute("href", `/profile?id=${rival.id}`);
+    await expect(rows.first()).toHaveAttribute("href", `/web/profile?id=${rival.id}`);
 
     await page.locator("#people").selectOption({ label: rival.username });
     await expect.poll(async () => (await chartData(page, "time-chart")).values).toEqual([250]);
@@ -62,14 +62,14 @@ test("the details page compares speeds, shows times, the speed map and the top 1
     await expect(page.locator("#travel-select option")).toHaveCount(1);
 
     await rows.first().click();
-    await expect(page).toHaveURL(`/profile?id=${rival.id}`);
+    await expect(page).toHaveURL(`/web/profile?id=${rival.id}`);
 });
 
 test("the speed map opens fullscreen, Esc and back close it", async ({ page }) => {
     await newUser(page, "explorer");
     const id = await createTrack(page.request, "Lake loop");
     await createTravel(page.request, id, 400, 30, 20, { speeds: [5, 15, 25] });
-    await page.goto(`/track-details?id=${id}`);
+    await page.goto(`/web/track/details?id=${id}`);
 
     const section = page.locator("#speed-map-section");
     await expect(page.getByRole("radiogroup")).toBeHidden();
@@ -85,7 +85,7 @@ test("the speed map opens fullscreen, Esc and back close it", async ({ page }) =
     await expect(section).toHaveClass(/fullscreen/);
     await page.goBack();
     await expect(section).not.toHaveClass(/fullscreen/);
-    await expect(page).toHaveURL(`/track-details?id=${id}`);
+    await expect(page).toHaveURL(`/web/track/details?id=${id}`);
 
     await page.getByRole("button", { name: en["map.fullscreenOpen"] }).click();
     await page.getByRole("button", { name: en["map.fullscreenExit"] }).click();
@@ -95,7 +95,7 @@ test("the speed map opens fullscreen, Esc and back close it", async ({ page }) =
 test("a track no one has travelled shows empty sections", async ({ page }) => {
     await logIn(page);
     const id = await createTrack(page.request, "Quiet path");
-    await page.goto(`/track-details?id=${id}`);
+    await page.goto(`/web/track/details?id=${id}`);
     await expect(page.locator("#travel-count")).toHaveText("Your travels: 0");
     await expect(page.getByText(en["details.noData"])).toHaveCount(2);
     await expect(page.locator("#speed-chart")).toBeHidden();
@@ -108,19 +108,19 @@ test("a track no one has travelled shows empty sections", async ({ page }) => {
 test("More details opens the page, back returns to the track", async ({ page }) => {
     await logIn(page);
     const id = await createTrack(page.request, "Old mill");
-    await page.goto(`/track-view?id=${id}`);
+    await page.goto(`/web/track?id=${id}`);
     await page.getByRole("link", { name: en["track.moreDetails"] }).click();
-    await expect(page).toHaveURL(`/track-details?id=${id}`);
+    await expect(page).toHaveURL(`/web/track/details?id=${id}`);
     await expect(page.locator("#track-name")).toHaveText("Old mill");
     await page.getByRole("link", { name: en["nav.back"] }).click();
-    await expect(page).toHaveURL(`/track-view?id=${id}`);
+    await expect(page).toHaveURL(`/web/track?id=${id}`);
 });
 
 test("a private track's details say so and leave", async ({ page, baseURL }) => {
     const pal = await otherUser(baseURL!, "pal");
     const hidden = await createTrack(pal.api, "Hidden ridge");
     await logIn(page);
-    await page.goto(`/track-details?id=${hidden}`);
-    await expect(page).toHaveURL(/\/home/);
+    await page.goto(`/web/track/details?id=${hidden}`);
+    await expect(page).toHaveURL(/\/web\/home/);
     await expect(page.getByRole("status").filter({ hasText: en["track.unavailable"] })).toBeVisible();
 });

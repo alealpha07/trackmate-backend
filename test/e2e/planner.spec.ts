@@ -23,7 +23,7 @@ const kilometers = async (page: Page) => Number((await page.locator("#distance")
 
 test.beforeEach(async ({ page }) => {
     await logIn(page);
-    await page.goto("/plan");
+    await page.goto("/web/plan");
     await page.locator("#open-planner").click();
     await expect(page.getByRole("heading", { name: en["plan.title"] })).toBeVisible();
 });

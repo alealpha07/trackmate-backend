@@ -22,15 +22,15 @@ test("a wrong password shows the server's message, the right one opens the home 
 
     await page.locator("#password").fill(RIDER.password);
     await page.locator("button[type=submit]").click();
-    await expect(page).toHaveURL(/\/home$/);
+    await expect(page).toHaveURL(/\/web\/home$/);
 });
 
 test("logged in, the login page and / go to the home feed", async ({ page }) => {
     await logIn(page);
     await page.goto("/login");
-    await expect(page).toHaveURL(/\/home$/);
+    await expect(page).toHaveURL(/\/web\/home$/);
     await page.goto("/");
-    await expect(page).toHaveURL(/\/home$/);
+    await expect(page).toHaveURL(/\/web\/home$/);
 });
 
 test.describe("register", () => {
@@ -63,7 +63,7 @@ test.describe("register", () => {
 
         await terms.check();
         await page.locator("button[type=submit]").click();
-        await expect(page).toHaveURL(/\/home$/);
+        await expect(page).toHaveURL(/\/web\/home$/);
     });
 
     test("server errors are shown on the form", async ({ page }) => {
@@ -87,7 +87,7 @@ test("the login pages don't ask the server who is logged in", async ({ page }) =
         await page.goto(path);
         await expect(page.locator("h1")).not.toBeEmpty();
     }
-    await page.goto("/plan");
+    await page.goto("/web/plan");
     await expect(page).toHaveURL(/\/login$/);
     expect(asked).toEqual([]);
 });

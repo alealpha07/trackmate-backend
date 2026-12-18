@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TrackMate · Track</title>
+    <link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
+    <link rel="icon" href="/img/icon.webp">
+    <link rel="stylesheet" href="/vendor/roboto/400.css">
+    <link rel="stylesheet" href="/vendor/roboto/500.css">
+    <link rel="stylesheet" href="/vendor/roboto/700.css">
+    <link rel="stylesheet" href="/web/lib/theme.css">
+    <script src="/web/lib/theme-init.js"></script>
+    <link rel="stylesheet" href="/web/lib/app.css">
+    <link rel="stylesheet" href="/web/lib/map.css">
+</head>
+<body class="app map-page" data-tab="navigate">
+    <header class="app-bar page-bar">
+        <a class="back" href="/web/plan" data-back></a>
+        <h1 data-i18n="track.title"></h1>
+    </header>
+    <div id="map"></div>
+
+    <aside id="track-card" class="track-card card" aria-labelledby="track-name" aria-busy="true">
+        <h2 id="track-name"></h2>
+        <p id="track-vehicle" class="track-vehicle" hidden></p>
+        <p id="track-length"></p>
+        <p id="best-time"></p>
+        <p id="best-average"></p>
+        <p id="best-speed"></p>
+        <a id="more-details" class="button secondary" data-i18n="track.moreDetails"></a>
+        <p class="app-hint" data-i18n="track.appHint"></p>
+    </aside>
+
+    <script type="module" src="/web/track/page.js"></script>
+</body>
+</html>

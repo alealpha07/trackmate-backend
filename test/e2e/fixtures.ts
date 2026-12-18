@@ -1,5 +1,5 @@
 import { APIRequestContext, expect, Page, request, test as base } from "@playwright/test";
-import { STRINGS } from "../../public/js/strings.js";
+import { STRINGS } from "../../web/lib/strings.js";
 import { RIDER, SPARE_PASSWORD, SPARE_USERS } from "./seed.js";
 
 export { expect, STRINGS };

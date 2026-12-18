@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TrackMate</title>
+    <link rel="icon" href="/img/icon.webp">
+    <link rel="stylesheet" href="/vendor/roboto/400.css">
+    <link rel="stylesheet" href="/vendor/roboto/500.css">
+    <link rel="stylesheet" href="/vendor/roboto/700.css">
+    <link rel="stylesheet" href="/web/lib/theme.css">
+    <script src="/web/lib/theme-init.js"></script>
+    <link rel="stylesheet" href="/web/lib/app.css">
+</head>
+<body class="auth-page">
+    <header class="app-bar"><h1 data-i18n="login.title"></h1></header>
+    <main class="auth">
+        <img class="logo" src="/img/logo.webp" alt="TrackMate">
+        <form data-mode="login">
+            <div>
+                <label class="visually-hidden" for="username" data-i18n="auth.username"></label>
+                <input id="username" name="username" autocomplete="username" data-i18n-placeholder="auth.username" required>
+            </div>
+            <div>
+                <label class="visually-hidden" for="password" data-i18n="auth.password"></label>
+                <input id="password" name="password" type="password" autocomplete="current-password" data-i18n-placeholder="auth.password" required>
+            </div>
+            <p id="error" class="error" role="alert" hidden></p>
+            <button class="button" type="submit" data-i18n="login.submit"></button>
+        </form>
+        <p class="switch"><a href="/register" data-i18n="login.switch"></a></p>
+        <p class="legal-links"><a data-legal="terms" data-i18n="legal.terms"></a> · <a data-legal="privacy" data-i18n="legal.privacy"></a></p>
+    </main>
+    <script type="module" src="/web/lib/auth.js"></script>
+</body>
+</html>

@@ -7,7 +7,7 @@ const dialog = (page: Page) => page.locator("dialog[open]");
 
 test("your profile shows your stats and leads to settings and the editor", async ({ page }) => {
     await logIn(page);
-    await page.goto("/profile");
+    await page.goto("/web/profile");
     await expect(page.locator("#username")).toHaveText(RIDER.username);
     await expect(page.locator(".stats")).toContainText(en["profile.level"].replace("{0}", "0"));
     await expect(page.locator("#friends")).toHaveText(en["profile.friends.other"].replace("{0}", "0"));
@@ -16,23 +16,23 @@ test("your profile shows your stats and leads to settings and the editor", async
     await expect(nav.locator("a[aria-current=page]")).toHaveText(en["nav.profile"]);
 
     await page.getByRole("link", { name: en["settings.title"] }).click();
-    await expect(page).toHaveURL(/\/settings$/);
+    await expect(page).toHaveURL(/\/web\/settings$/);
     await page.locator(".app-bar .back").click();
-    await expect(page).toHaveURL(/\/profile$/);
+    await expect(page).toHaveURL(/\/web\/profile$/);
     await page.getByRole("link", { name: en["profile.edit"] }).click();
-    await expect(page).toHaveURL(/\/edit-profile$/);
+    await expect(page).toHaveURL(/\/web\/profile\/edit$/);
 });
 
 test("your own id in the link is your profile", async ({ page }) => {
     await logIn(page);
-    await page.goto(`/profile?id=${await userId(page.request)}`);
-    await expect(page).toHaveURL(/\/profile$/);
+    await page.goto(`/web/profile?id=${await userId(page.request)}`);
+    await expect(page).toHaveURL(/\/web\/profile$/);
     await expect(page.locator("#edit")).toBeVisible();
 });
 
 test("the editor saves the photo, bio and vehicles", async ({ page }) => {
     await newUser(page, "editor");
-    await page.goto("/edit-profile");
+    await page.goto("/web/profile/edit");
     const vehicles = page.locator("#vehicles input");
     await expect(vehicles).toHaveCount(4);
     await expect(page.getByLabel(en["vehicle.bicycle"])).toBeChecked();
@@ -41,7 +41,7 @@ test("the editor saves the photo, bio and vehicles", async ({ page }) => {
     for (const vehicle of await vehicles.all()) await vehicle.uncheck();
     await page.locator("#save").click();
     await expect(page.locator("#error")).toHaveText(en["profile.vehiclesMissing"]);
-    await expect(page).toHaveURL(/\/edit-profile$/);
+    await expect(page).toHaveURL(/\/web\/profile\/edit$/);
 
     await page.getByLabel(en["vehicle.foot"]).check();
     await page.getByLabel(en["profile.bio"]).fill("Rides to the lake");
@@ -49,13 +49,13 @@ test("the editor saves the photo, bio and vehicles", async ({ page }) => {
     await expect(page.locator("#remove-photo")).toBeVisible();
     await page.locator("#save").click();
 
-    await expect(page).toHaveURL(/\/profile$/);
+    await expect(page).toHaveURL(/\/web\/profile$/);
     await expect(page.locator(".toast")).toHaveText(en["profile.updated"]);
     await expect(page.locator("#bio")).toHaveText("Rides to the lake");
     await expect(page.locator(".profile-head .avatar img")).toBeVisible();
     expect(await (await page.request.get("/user/vehicles")).json()).toEqual(["foot"]);
 
-    await page.goto("/edit-profile");
+    await page.goto("/web/profile/edit");
     await page.locator("#remove-photo").click();
     await expect(page.locator(".toast")).toHaveText(en["photo.removed"]);
     expect((await page.request.get(`/user/image?id=${await userId(page.request)}`)).status()).toBe(404);
@@ -65,7 +65,7 @@ test("someone else's profile: friend button and their posts", async ({ page, bas
     const poster = await otherUser(baseURL!, "poster");
     await createPost(poster.api, "Lake loop", "Flat and quiet", 2);
     await logIn(page);
-    await page.goto(`/profile?id=${poster.id}`);
+    await page.goto(`/web/profile?id=${poster.id}`);
     await expect(page.locator("#username")).toHaveText("poster");
     await expect(page.locator(".app-bar .back")).toBeVisible();
     await expect(page.locator("#edit")).toBeHidden();
@@ -106,7 +106,7 @@ test("friend requests: accept, then remove after asking", async ({ page, baseURL
     const me = await userId(page.request);
     expect((await asker.api.post("/friend/request", { data: { id: me } })).ok()).toBe(true);
 
-    await page.goto("/friends");
+    await page.goto("/web/friends");
     const requests = page.locator("#requests");
     await expect(requests).toBeVisible();
     await expect(requests.locator(".person")).toHaveText(/asker/);
@@ -114,7 +114,7 @@ test("friend requests: accept, then remove after asking", async ({ page, baseURL
     await expect(requests).toBeHidden();
     const friends = page.locator("#friend-list .person");
     await expect(friends).toHaveText(/asker/);
-    await expect(friends.getByRole("link", { name: en["friends.view"] })).toHaveAttribute("href", `/profile?id=${asker.id}`);
+    await expect(friends.getByRole("link", { name: en["friends.view"] })).toHaveAttribute("href", `/web/profile?id=${asker.id}`);
 
     await friends.getByRole("button", { name: en["friends.remove"] }).click();
     await expect(dialog(page)).toContainText(en["friends.removeConfirm"].replace("{0}", "asker"));
@@ -126,7 +126,7 @@ test("friend requests: accept, then remove after asking", async ({ page, baseURL
 test("your own post: edit and delete from its dialog", async ({ page }) => {
     await newUser(page, "author");
     await createPost(page.request, "Old title");
-    await page.goto("/profile");
+    await page.goto("/web/profile");
     await page.getByRole("button", { name: "Old title" }).click();
     await dialog(page).getByRole("button", { name: en["dialog.edit"] }).click();
     await expect(dialog(page)).toContainText(en["post.editMessage"].replace("{0}", "Old title"));

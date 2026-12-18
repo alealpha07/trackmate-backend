@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TrackMate · New post</title>
+    <link rel="icon" href="/img/icon.webp">
+    <link rel="stylesheet" href="/vendor/roboto/400.css">
+    <link rel="stylesheet" href="/vendor/roboto/500.css">
+    <link rel="stylesheet" href="/vendor/roboto/700.css">
+    <link rel="stylesheet" href="/web/lib/theme.css">
+    <script src="/web/lib/theme-init.js"></script>
+    <link rel="stylesheet" href="/web/lib/app.css">
+</head>
+<body class="app" data-tab="profile">
+    <header class="app-bar">
+        <a class="back" href="/web/profile" data-back></a>
+        <h1 data-i18n="post.new"></h1>
+    </header>
+    <main class="content new-post">
+        <form id="form" aria-busy="true">
+            <div class="images">
+                <div id="preview" class="preview"></div>
+                <label class="button photo-button"><span data-i18n="post.uploadImages"></span><input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="images-error"></label>
+                <p id="images-error" class="field-error" hidden></p>
+            </div>
+            <div class="field-group">
+                <label for="title" data-i18n="post.titleHint"></label>
+                <input id="title" name="title" maxlength="100" required>
+            </div>
+            <div class="field-group">
+                <label for="description" data-i18n="post.descriptionHint"></label>
+                <textarea id="description" name="description" maxlength="2000" rows="3" required></textarea>
+            </div>
+            <div class="field-group">
+                <label for="track" data-i18n="post.chooseTrack"></label>
+                <select id="track" name="track" required></select>
+            </div>
+            <p id="no-tracks" class="muted" hidden><span data-i18n="post.noTracks"></span> <a href="/web/plan" data-i18n="nav.navigate"></a></p>
+            <p id="error" class="error" role="alert" hidden></p>
+            <button id="create" class="button" type="submit" data-i18n="post.create"></button>
+        </form>
+    </main>
+    <script type="module" src="/web/post/new/page.js"></script>
+</body>
+</html>
