@@ -1,23 +1,14 @@
-import { api, applyTranslations, t } from "/web/lib/common.js";
+import { api, t } from "/web/lib/common.js";
+import { roundButton, trackItem, travelLink } from "/web/lib/components/track-item/track-item.js";
 import { openDialog, textField, toast } from "/web/lib/dialogs.js";
 import { ICONS } from "/web/lib/icons.js";
-import { initShell } from "/web/lib/shell.js";
-import { formatSpeed, formatTime, roundButton, trackItem, travelLink, VEHICLES } from "/web/lib/tracks.js";
-
-applyTranslations();
-initShell();
+import { formatSpeed, formatTime, VEHICLES } from "/web/lib/tracks.js";
+import { loadPage } from "/web/lib/status.js";
 
 // same limit as the server
 const MAX_NAME_LENGTH = 100;
 
-const main = document.querySelector("main");
 const list = document.getElementById("tracks");
-const error = document.getElementById("error");
-
-function showError(message) {
-    error.textContent = message;
-    error.hidden = !message;
-}
 
 function vehicleField(current, profile) {
     const group = document.createElement("div");
@@ -84,16 +75,11 @@ function trackRow(track) {
     });
 }
 
-async function load() {
-    try {
+function load() {
+    return loadPage(async () => {
         const tracks = await api("GET", "/track");
         list.replaceChildren(...tracks.map(trackRow));
-        showError("");
-    } catch (err) {
-        showError(err.message);
-    } finally {
-        main.removeAttribute("aria-busy");
-    }
+    });
 }
 
 load();

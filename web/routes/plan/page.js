@@ -1,10 +1,6 @@
-import { api, apiStream, applyTranslations, flash, t, LANGUAGE } from "/web/lib/common.js";
+import { api, apiStream, applyTranslations, flash, LANGUAGE, t } from "/web/lib/common.js";
 import { ICONS } from "/web/lib/icons.js";
 import { boundsOf, createMap, cssVar, lineCoordinates, maplibregl, pinElement } from "/web/lib/map.js";
-import { initShell } from "/web/lib/shell.js";
-
-applyTranslations();
-initShell();
 
 const SEARCH_MIN_CHARS = 3;
 const SEARCH_DEBOUNCE_MS = 300;

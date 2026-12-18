@@ -81,7 +81,7 @@ test("someone else's profile: friend button and their posts", async ({ page, bas
     await page.getByRole("button", { name: "Lake loop" }).click();
     const post = dialog(page);
     await expect(post.getByRole("heading", { name: "Lake loop" })).toBeVisible();
-    await expect(post.locator(".carousel img")).toHaveCount(2);
+    await expect(post.locator("image-carousel img")).toHaveCount(2);
     await expect(post.getByRole("button", { name: en["dialog.edit"] })).toHaveCount(0);
 
     const like = post.getByRole("button", { name: en["post.like"] });

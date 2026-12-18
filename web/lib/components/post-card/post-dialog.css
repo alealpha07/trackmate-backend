@@ -1,0 +1,4 @@
+.post-dialog { width: min(480px, calc(100vw - 32px)); }
+.post-dialog > .close { position: absolute; z-index: 1; top: 12px; right: 12px; }
+.post-dialog-body { display: grid; gap: 12px; padding: 16px; }
+.post-dialog-body .actions { display: flex; justify-content: flex-end; gap: 8px; }

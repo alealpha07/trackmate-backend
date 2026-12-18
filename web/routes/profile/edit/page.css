@@ -1,0 +1,11 @@
+.profile-edit form { display: grid; gap: 20px; }
+.profile-edit .photo { display: grid; justify-items: center; gap: 12px; }
+.profile-edit .photo .avatar { width: 120px; height: 120px; }
+.photo-button { display: inline-block; width: auto; margin: 0; color: var(--on-primary); }
+.photo-button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.photo-button:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.vehicles { display: grid; gap: 10px; }
+.vehicles legend { margin-bottom: 2px; color: var(--muted); font-size: 1rem; font-weight: 700; }
+.vehicles .hint { margin: 0; font-size: .85rem; }
+.vehicles .toggle { gap: 10px; }
+.vehicles .toggle .icon { color: var(--text); }

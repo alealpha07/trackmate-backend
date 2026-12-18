@@ -1,15 +1,15 @@
-import { api, applyTranslations, currentUser, formatNumber, t, tn } from "/web/lib/common.js";
+import { api, currentUser, formatNumber, t, tn } from "/web/lib/common.js";
+import { openPost } from "/web/lib/components/post-card/post-dialog.js";
+import { postGrid } from "/web/lib/components/post-grid/post-grid.js";
+import { avatar } from "/web/lib/components/user-avatar/user-avatar.js";
 import { toast } from "/web/lib/dialogs.js";
 import { ICONS } from "/web/lib/icons.js";
-import { avatar, openPost, postGrid } from "/web/lib/post.js";
-import { initShell } from "/web/lib/shell.js";
+import { query } from "/web/lib/urls.js";
 
-const requestedId = Number(new URLSearchParams(location.search).get("id")) || null;
+const requestedId = Number(query("id")) || null;
 // someone else's profile is not the Profile tab
 if (requestedId) delete document.body.dataset.tab;
 
-applyTranslations();
-initShell();
 document.getElementById("travels").innerHTML = ICONS.history;
 document.getElementById("bookmarks").innerHTML = ICONS.bookmark;
 document.getElementById("settings").innerHTML = ICONS.settings;

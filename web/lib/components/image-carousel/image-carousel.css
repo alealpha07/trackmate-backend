@@ -1,0 +1,10 @@
+image-carousel { position: relative; display: block; }
+image-carousel .slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+image-carousel .slides img { flex: 0 0 100%; width: 100%; aspect-ratio: 1; object-fit: cover; scroll-snap-align: start; }
+image-carousel .post-action { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0, 0, 0, .45); color: #fff; }
+image-carousel .previous { left: 8px; }
+image-carousel .next { right: 8px; }
+image-carousel:has(.dots) .post-action { top: calc(50% - 10px); }
+image-carousel .dots { display: flex; justify-content: center; align-items: center; gap: 6px; height: 20px; }
+image-carousel .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: .45; transition: all .2s; }
+image-carousel .dot.current { width: 8px; height: 8px; background: var(--primary); opacity: 1; }

@@ -1,13 +1,10 @@
-import { api, applyTranslations, formatNumber, t } from "/web/lib/common.js";
+import { api, formatNumber, t } from "/web/lib/common.js";
 import { toast } from "/web/lib/dialogs.js";
 import { boundsOf, createMap, cssVar, lengthKm, lineCoordinates, maplibregl, pinElement } from "/web/lib/map.js";
-import { initShell } from "/web/lib/shell.js";
-import { detailsUrl, formatSpeed, formatTime, leaveTrack, showTrackVehicle } from "/web/lib/tracks.js";
+import { formatSpeed, formatTime, leaveTrack, showTrackVehicle } from "/web/lib/tracks.js";
+import { detailsUrl, query } from "/web/lib/urls.js";
 
-applyTranslations();
-initShell();
-
-const trackId = new URLSearchParams(location.search).get("id");
+const trackId = query("id");
 const card = document.getElementById("track-card");
 
 const { map } = createMap({

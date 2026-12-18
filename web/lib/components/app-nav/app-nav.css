@@ -1,0 +1,18 @@
+app-nav { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: var(--nav-bottom); display: flex;
+         background: var(--surface); box-shadow: 0 -1px 0 var(--divider); }
+app-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+             color: var(--muted); font-size: .75rem; font-weight: 500; text-decoration: none; }
+app-nav a:hover { background: var(--primary-tint); }
+app-nav a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+app-nav a[aria-current="page"] { color: var(--primary-text); }
+/* the app labels only the open tab */
+app-nav a:not([aria-current="page"]) .label { display: none; }
+app-nav .rail-logo { display: none; }
+@media (min-width: 641px) {
+    app-nav { top: 0; right: auto; width: var(--nav-left); height: auto; flex-direction: column; gap: 4px;
+               padding: 8px 0; box-shadow: 1px 0 0 var(--divider); }
+    app-nav a { flex: none; height: 64px; margin: 0 8px; border-radius: var(--radius); }
+    app-nav a:not([aria-current="page"]) .label { display: inline; }
+    app-nav .rail-logo { display: flex; height: 56px; margin-bottom: 8px; border-radius: var(--radius); }
+    app-nav .rail-logo img { width: 36px; height: 36px; border-radius: var(--radius); }
+}

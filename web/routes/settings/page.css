@@ -1,0 +1,14 @@
+.settings-page { display: flex; flex-direction: column; min-height: calc(100vh - 56px - var(--nav-bottom)); }
+.settings-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.settings-list :is(a, button) { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 8px; border: 0;
+                                border-radius: var(--radius); background: none; color: var(--primary-text);
+                                font: 500 .875rem/1.4 var(--font); letter-spacing: .09em; text-transform: uppercase;
+                                text-align: left; text-decoration: none; cursor: pointer; }
+.settings-list :is(a, button):hover { background: var(--primary-tint); }
+.settings-list :is(a, button):focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.settings-list .danger { color: var(--error); }
+.settings-page .logout { width: auto; min-width: 120px; margin: auto auto 0; }
+@media (min-width: 641px) {
+    .settings-page { min-height: 0; }
+    .settings-page .logout { margin: 32px auto 0; }
+}

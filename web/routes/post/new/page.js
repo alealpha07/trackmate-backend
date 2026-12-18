@@ -1,12 +1,9 @@
-import { api, applyTranslations, compressImage, flash, t } from "/web/lib/common.js";
-import { initShell } from "/web/lib/shell.js";
-import { imageCarousel } from "/web/lib/post.js";
+import { api, compressImage, flash, t } from "/web/lib/common.js";
+import { imageCarousel } from "/web/lib/components/image-carousel/image-carousel.js";
+import { loadPage, showError } from "/web/lib/status.js";
 
 // a post without images is a draft the server drops on the next one
 const MAX_IMAGES = 10;
-
-applyTranslations();
-initShell();
 
 const form = document.getElementById("form");
 const imageInput = document.getElementById("images");
@@ -16,11 +13,6 @@ const trackSelect = document.getElementById("track");
 const create = document.getElementById("create");
 const error = document.getElementById("error");
 let images = [];
-
-function showError(message) {
-    error.textContent = message;
-    error.hidden = !message;
-}
 
 function showImageError(message) {
     imageError.textContent = message ?? "";
@@ -90,6 +82,4 @@ async function load() {
     }
 }
 
-load()
-    .catch((err) => showError(err.message))
-    .finally(() => form.removeAttribute("aria-busy"));
+loadPage(load, form);

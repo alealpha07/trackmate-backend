@@ -1,0 +1,16 @@
+.track-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.track-item { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; }
+.track-item + .track-item { border-top: 1px solid var(--divider); }
+.track-item h2 { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 1.1rem; font-weight: 700; }
+.track-item h2 .icon { align-self: start; margin-top: 1px; }
+.track-lines { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; }
+.track-lines p { margin: 0; }
+.track-actions { display: flex; align-items: flex-start; gap: 8px; }
+.icon-button.round { width: 40px; height: 40px; }
+.icon-button.round .icon { width: 22px; height: 22px; }
+/* the app's teal square with the white arrow */
+.travel-link { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 2px;
+               background: var(--primary); color: var(--on-primary); cursor: pointer; }
+.travel-link:hover { background: var(--primary-dark); }
+.travel-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.travel-link:disabled { opacity: .4; cursor: default; }

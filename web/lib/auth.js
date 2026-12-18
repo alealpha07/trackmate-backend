@@ -1,8 +1,5 @@
-import { api, applyTranslations, HOME, legalUrl, t } from "./common.js";
-import { showFlash } from "./dialogs.js";
-
-applyTranslations();
-showFlash();
+import { api, legalUrl, t } from "./common.js";
+import { HOME } from "./urls.js";
 
 const acceptText = document.getElementById("acceptText");
 if (acceptText) {

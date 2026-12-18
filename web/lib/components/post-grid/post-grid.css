@@ -1,0 +1,7 @@
+.post-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin: 0; padding: 0; list-style: none; }
+.post-tile { display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: 0; overflow: hidden; border: 0;
+             background: var(--divider); color: var(--text); cursor: pointer; }
+.post-tile img { width: 100%; height: 100%; object-fit: cover; }
+.post-tile:hover img { opacity: .85; }
+.post-tile:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+.tile-title { padding: 8px; font-size: .85rem; text-align: center; }

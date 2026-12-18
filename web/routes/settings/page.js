@@ -1,16 +1,10 @@
-import {
-    api, applyTranslations, flash, t, LANGUAGES, THEMES, savedLanguage, saveLanguage, savedTheme, saveTheme,
-} from "/web/lib/common.js";
+import { api, flash, LANGUAGES, savedLanguage, savedTheme, saveLanguage, saveTheme, t, THEMES } from "/web/lib/common.js";
 import { chooseOption, openDialog, setFieldError, textField, toast } from "/web/lib/dialogs.js";
 import { ICONS } from "/web/lib/icons.js";
-import { initShell } from "/web/lib/shell.js";
 
 // same rule as the server and the app
 const MIN_PASSWORD_LENGTH = 8;
 const THEME_LABELS = { system: "settings.systemDefault", light: "settings.themeLight", dark: "settings.themeDark" };
-
-applyTranslations();
-initShell();
 
 // after the translations, which replace the text
 for (const item of document.querySelectorAll("[data-icon]")) item.insertAdjacentHTML("afterbegin", ICONS[item.dataset.icon]);

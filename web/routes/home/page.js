@@ -1,13 +1,11 @@
-import { api, applyTranslations } from "/web/lib/common.js";
-import { openPostById, postCard } from "/web/lib/post.js";
-import { initShell } from "/web/lib/shell.js";
+import { api } from "/web/lib/common.js";
+import { postCard } from "/web/lib/components/post-card/post-card.js";
+import { openPostById } from "/web/lib/components/post-card/post-dialog.js";
+import { query } from "/web/lib/urls.js";
 
 // the server's page size
 const PAGE_SIZE = 10;
 const FEEDS = { trending: "/post/trending", friends: "/post/friends" };
-
-applyTranslations();
-initShell();
 
 const main = document.getElementById("feed");
 const list = document.getElementById("posts");
@@ -87,7 +85,7 @@ function selectFeed(name, { focus = false } = {}) {
         tab.tabIndex = selected ? 0 : -1;
         if (selected && focus) tab.focus();
     }
-    showUrl(new URLSearchParams(location.search).get("post"));
+    showUrl(query("post"));
     window.scrollTo(0, 0);
     observer.unobserve(more);
     observer.observe(more);
@@ -105,15 +103,14 @@ for (const [index, tab] of tabs.entries()) {
     });
 }
 
-const params = new URLSearchParams(location.search);
-selectFeed(params.get("tab") === "friends" ? "friends" : "trending");
+selectFeed(query("tab") === "friends" ? "friends" : "trending");
 
-const sharedPost = Number(params.get("post"));
+const sharedPost = Number(query("post"));
 if (sharedPost) {
     openPostById(sharedPost, { onChanged: () => selectFeed(feed) }).then((dialog) => {
         if (dialog) dialog.addEventListener("close", () => showUrl(null));
         else showUrl(null);
     });
-} else if (params.has("post")) {
+} else if (query("post") !== null) {
     showUrl(null);
 }

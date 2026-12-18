@@ -5,8 +5,6 @@ export const LANGUAGES = [
     { id: "it", name: "Italiano" },
     { id: "de", name: "Deutsch" },
 ];
-// same as HOME in src/web/index.ts
-export const HOME = "/web/home";
 const LANGUAGE_KEY = "trackmate.language";
 const FLASH_KEY = "trackmate.flash";
 export const THEMES = ["system", "light", "dark"];

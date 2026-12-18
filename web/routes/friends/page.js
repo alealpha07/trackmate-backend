@@ -1,26 +1,14 @@
-import { api, applyTranslations, currentUser, t } from "/web/lib/common.js";
+import { api, currentUser, t } from "/web/lib/common.js";
+import { personRow } from "/web/lib/components/person-row/person-row.js";
 import { openDialog, toast } from "/web/lib/dialogs.js";
 import { ICONS } from "/web/lib/icons.js";
-import { avatar, profileUrl } from "/web/lib/post.js";
-import { initShell } from "/web/lib/shell.js";
-
-applyTranslations();
-initShell();
+import { profileUrl } from "/web/lib/urls.js";
 
 const main = document.querySelector("main");
 
 function person(user, ...actions) {
-    const item = document.createElement("li");
-    item.className = "person";
-    const name = document.createElement("span");
-    name.className = "username";
-    name.textContent = user.username;
-    const view = document.createElement("a");
-    view.className = "button small";
-    view.href = profileUrl(user.id);
-    view.textContent = t("friends.view");
-    item.append(avatar(user.id), name, view, ...actions);
-    return item;
+    const view = Object.assign(document.createElement("a"), { className: "button small", href: profileUrl(user.id), textContent: t("friends.view") });
+    return personRow({ userId: user.id, name: user.username, children: [view, ...actions] });
 }
 
 function actionButton(className, label, { icon, onClick }) {

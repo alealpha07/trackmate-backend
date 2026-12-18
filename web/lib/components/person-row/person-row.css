@@ -1,0 +1,7 @@
+.people { display: grid; gap: 4px; margin: 0 0 16px; padding: 0; list-style: none; }
+.person { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.person .avatar { width: 48px; height: 48px; border-radius: var(--radius); }
+.person .username { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); font-weight: 700; text-overflow: ellipsis; }
+.person .icon-button.accept { border-color: var(--primary); }
+.person .icon-button.refuse { border-color: var(--error); color: var(--error); }
+.person .icon-button .icon { width: 20px; height: 20px; }

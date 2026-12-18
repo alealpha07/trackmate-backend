@@ -1,0 +1,11 @@
+.post { display: grid; gap: 8px; }
+.post-author { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+.post-author .avatar { border-radius: var(--radius); }
+.post-author:hover .username { text-decoration: underline; }
+.post-title { margin: 0; font-size: 1.05rem; font-weight: 400; }
+.post-actions { display: flex; align-items: center; gap: 4px; margin: 0 -8px; }
+.post-actions .spacer { flex: 1; }
+.post .likes, .post .description { margin: 0; font-size: .9rem; }
+.post .description { white-space: pre-line; }
+/* the app's teal square */
+.post-action.travel .icon { width: 26px; height: 26px; padding: 3px; border-radius: 2px; background: var(--primary); color: var(--on-primary); }

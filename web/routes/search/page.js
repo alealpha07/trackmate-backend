@@ -1,13 +1,13 @@
-import { api, applyTranslations, t, tn } from "/web/lib/common.js";
-import { avatar, openPostById, postImageUrl, profileUrl } from "/web/lib/post.js";
-import { initShell } from "/web/lib/shell.js";
+import { api, t, tn } from "/web/lib/common.js";
+import { openPostById } from "/web/lib/components/post-card/post-dialog.js";
+import { personRow } from "/web/lib/components/person-row/person-row.js";
+import { avatar } from "/web/lib/components/user-avatar/user-avatar.js";
+import { element } from "/web/lib/dom.js";
+import { postImageUrl, profileUrl, query } from "/web/lib/urls.js";
 
 // as in the app's Search
 const DEBOUNCE_MS = 300;
 const MIN_CHARS = 2;
-
-applyTranslations();
-initShell();
 
 const form = document.getElementById("form");
 const input = document.getElementById("query");
@@ -16,20 +16,11 @@ const results = document.getElementById("results");
 let timer = null;
 let pending = null;
 
-function element(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
 function userRow(user) {
-    const row = element("li", "person");
     const view = element("a", "button small", t("search.viewProfile"));
     view.href = profileUrl(user.id);
     view.setAttribute("aria-label", `${t("search.viewProfile")}: ${user.username}`);
-    row.append(avatar(user.id), element("span", "username", user.username), view);
-    return row;
+    return personRow({ userId: user.id, name: user.username, children: [view] });
 }
 
 function postRow(post) {
@@ -103,8 +94,8 @@ form.addEventListener("submit", (event) => {
     search(input.value.trim());
 });
 
-const query = new URLSearchParams(location.search).get("q");
-if (query) {
-    input.value = query;
-    search(query.trim());
+const text = query("q");
+if (text) {
+    input.value = text;
+    search(text.trim());
 }

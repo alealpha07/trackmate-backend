@@ -1,16 +1,13 @@
-import { api, applyTranslations, currentUser, formatNumber, isDarkTheme, onSystemThemeChange, t } from "/web/lib/common.js";
+import { api, currentUser, formatNumber, isDarkTheme, onSystemThemeChange, t } from "/web/lib/common.js";
+import { personRow } from "/web/lib/components/person-row/person-row.js";
 import { toast } from "/web/lib/dialogs.js";
 import { ICONS } from "/web/lib/icons.js";
 import { boundsOf, ButtonControl, createMap, cssVar, lengthKm, lineCoordinates, maplibregl, pinElement } from "/web/lib/map.js";
-import { avatar, profileUrl } from "/web/lib/post.js";
-import { initShell } from "/web/lib/shell.js";
-import { formatDate, formatTime, leaveTrack, showTrackVehicle, trackUrl } from "/web/lib/tracks.js";
-
-applyTranslations();
-initShell();
+import { formatDate, formatTime, leaveTrack, showTrackVehicle } from "/web/lib/tracks.js";
+import { profileUrl, query, trackUrl } from "/web/lib/urls.js";
 
 const { Chart } = window;
-const trackId = new URLSearchParams(location.search).get("id");
+const trackId = query("id");
 const main = document.querySelector("main");
 const peopleSelect = document.getElementById("people");
 const travelSelect = document.getElementById("travel-select");
@@ -40,7 +37,7 @@ let endpoints = [];
 let fullscreen = false;
 const charts = {};
 
-const query = (forVehicle) => `id=${encodeURIComponent(trackId)}${forVehicle ? `&vehicle=${forVehicle}` : ""}`;
+const trackQuery = (forVehicle) => `id=${encodeURIComponent(trackId)}${forVehicle ? `&vehicle=${forVehicle}` : ""}`;
 
 function text(id, value) {
     document.getElementById(id).textContent = value;
@@ -95,7 +92,7 @@ function showVehicle(shown) {
 // a late answer for a vehicle that is no longer picked is dropped
 async function loadDetails(forVehicle) {
     try {
-        const shown = await api("GET", `/track/details?${query(forVehicle)}`);
+        const shown = await api("GET", `/track/details?${trackQuery(forVehicle)}`);
         if (forVehicle === vehicle) showHeader(shown);
     } catch {}
 }
@@ -103,25 +100,14 @@ async function loadDetails(forVehicle) {
 async function loadLeaderboard(forVehicle) {
     let rows;
     try {
-        rows = await api("GET", `/track/leaderboard?${query(forVehicle)}`);
+        rows = await api("GET", `/track/leaderboard?${trackQuery(forVehicle)}`);
     } catch {
         return;
     }
     if (forVehicle !== vehicle) return;
     document.getElementById("leaderboard").replaceChildren(...rows.map((row) => {
-        const item = document.createElement("li");
-        const link = document.createElement("a");
-        link.className = "person";
-        link.href = profileUrl(row.userId);
-        const name = document.createElement("span");
-        name.className = "username";
-        name.textContent = row.name;
-        const time = document.createElement("span");
-        time.className = "time";
-        time.textContent = formatTime(row.time);
-        link.append(avatar(row.userId), name, time);
-        item.append(link);
-        return item;
+        const time = Object.assign(document.createElement("span"), { className: "time", textContent: formatTime(row.time) });
+        return personRow({ userId: row.userId, name: row.name, href: profileUrl(row.userId), children: [time] });
     }));
 }
 
@@ -392,7 +378,7 @@ async function load() {
     if (!trackId) return leaveTrack();
     document.getElementById("back").href = trackUrl(trackId);
     try {
-        details = await api("GET", `/track/details?${query()}`);
+        details = await api("GET", `/track/details?${trackQuery()}`);
     } catch (err) {
         if ([403, 404, 422].includes(err.status)) return leaveTrack();
         main.removeAttribute("aria-busy");
@@ -401,7 +387,7 @@ async function load() {
     showHeader(details);
     loadLength();
     try {
-        [allTravels, userId] = await Promise.all([api("GET", `/track/travel/details?${query()}`), currentUser().then((user) => user.id)]);
+        [allTravels, userId] = await Promise.all([api("GET", `/track/travel/details?${trackQuery()}`), currentUser().then((user) => user.id)]);
     } catch {}
     showChips(details.vehicle);
     showVehicle(details.vehicle ?? null);

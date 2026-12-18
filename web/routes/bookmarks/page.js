@@ -1,17 +1,7 @@
-import { api, applyTranslations } from "/web/lib/common.js";
-import { openPost, postGrid } from "/web/lib/post.js";
-import { initShell } from "/web/lib/shell.js";
-
-applyTranslations();
-initShell();
-
-const main = document.querySelector("main");
-const error = document.getElementById("error");
-
-function showError(message) {
-    error.textContent = message;
-    error.hidden = !message;
-}
+import { api } from "/web/lib/common.js";
+import { openPost } from "/web/lib/components/post-card/post-dialog.js";
+import { postGrid } from "/web/lib/components/post-grid/post-grid.js";
+import { loadPage } from "/web/lib/status.js";
 
 // a post unsaved in the dialog leaves the grid when the dialog closes
 async function open(post) {
@@ -21,16 +11,11 @@ async function open(post) {
     });
 }
 
-async function load() {
-    try {
+function load() {
+    return loadPage(async () => {
         const posts = await api("GET", "/post/saved");
         document.getElementById("posts").replaceChildren(postGrid(posts, open));
-        showError("");
-    } catch (err) {
-        showError(err.message);
-    } finally {
-        main.removeAttribute("aria-busy");
-    }
+    });
 }
 
 load();

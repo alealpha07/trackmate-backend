@@ -1,0 +1,27 @@
+.dialog { width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 0;
+          border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
+.dialog::backdrop { background: rgba(0, 0, 0, .4); }
+.dialog form { display: grid; gap: 16px; padding: 24px 24px 12px; }
+.dialog h2 { margin: 0; font-size: 1.25rem; font-weight: 500; }
+.dialog .message { margin: 0; color: var(--muted); }
+.dialog .error { margin: 0; }
+.dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin: 0 -12px; }
+.choices { display: grid; margin: 0 -24px; }
+.choices label { display: flex; align-items: center; gap: 16px; margin: 0; padding: 12px 24px; color: var(--text);
+                 font-size: 1rem; cursor: pointer; }
+.choices label:hover { background: var(--primary-tint); }
+.choices input { width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var(--primary); }
+.field-group { display: grid; gap: 4px; }
+.field-group label { margin: 0; }
+.field-group input[aria-invalid] { border-bottom: 2px solid var(--error); padding-bottom: 11px; }
+.field-error { margin: 0; color: var(--error); font-size: .8rem; }
+.toast { position: fixed; z-index: 10; left: 50%; bottom: calc(var(--nav-bottom, 0px) + 16px); transform: translateX(-50%);
+         max-width: calc(100vw - 32px); padding: 14px 16px; border-radius: var(--radius); background: #323232;
+         color: #fff; box-shadow: var(--shadow-raised); font-size: .875rem; }
+@media (min-width: 641px) {
+    .toast { left: calc(50% + var(--nav-left, 0px) / 2); }
+}
+.dialog textarea, .field-group textarea { width: 100%; min-height: 96px; padding: 12px; border: 0; resize: vertical;
+                                          border-bottom: 1px solid var(--field-line); border-radius: var(--radius) var(--radius) 0 0;
+                                          background: var(--field); color: inherit; font: inherit; }
+textarea:focus { outline: none; border-bottom: 2px solid var(--primary); padding-bottom: 11px; }

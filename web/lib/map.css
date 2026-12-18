@@ -1,3 +1,5 @@
+@import url("/vendor/maplibre-gl/maplibre-gl.css");
+
 html:has(> body.map-page), body.map-page { height: 100%; overflow: hidden; }
 body.map-page > .page-bar { position: fixed; z-index: 2; top: 0; left: var(--nav-left); right: 0; box-shadow: var(--shadow); }
 .map-page #map { position: fixed; inset: 56px 0 var(--nav-bottom) var(--nav-left); }

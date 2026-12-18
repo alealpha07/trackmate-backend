@@ -1,18 +1,7 @@
-import { api, applyTranslations, t } from "/web/lib/common.js";
+import { api, t } from "/web/lib/common.js";
 import { toast } from "/web/lib/dialogs.js";
 import { ICONS } from "/web/lib/icons.js";
-import { initShell } from "/web/lib/shell.js";
-
-applyTranslations();
-initShell();
-
-const main = document.querySelector("main");
-const error = document.getElementById("error");
-
-function showError(message) {
-    error.textContent = message;
-    error.hidden = !message;
-}
+import { loadPage } from "/web/lib/status.js";
 
 // the app's three circles: the level before, this one and the next; reached ones are teal
 function showLevel({ level, experience }) {
@@ -73,19 +62,14 @@ function questItem(quest) {
     return item;
 }
 
-async function load() {
-    try {
+function load() {
+    return loadPage(async () => {
         // the level changes with each collect, so never the cached user
         const [user, quests] = await Promise.all([api("GET", "/auth/user"), api("GET", "/quest")]);
         showLevel(user);
         document.getElementById("quest-list").replaceChildren(...quests.map(questItem));
         document.getElementById("quests-empty").hidden = quests.length > 0;
-        showError("");
-    } catch (err) {
-        showError(err.message);
-    } finally {
-        main.removeAttribute("aria-busy");
-    }
+    });
 }
 
 // like the app's onResume: back from another page shows fresh progress

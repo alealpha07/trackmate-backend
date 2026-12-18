@@ -1,24 +1,15 @@
-import { api, applyTranslations, compressImage, currentUser, flash, t } from "/web/lib/common.js";
+import { api, compressImage, currentUser, flash, t } from "/web/lib/common.js";
+import { avatar } from "/web/lib/components/user-avatar/user-avatar.js";
 import { toast } from "/web/lib/dialogs.js";
 import { ICONS } from "/web/lib/icons.js";
-import { avatar } from "/web/lib/post.js";
-import { initShell } from "/web/lib/shell.js";
-
-applyTranslations();
-initShell();
+import { loadPage, showError } from "/web/lib/status.js";
 
 const form = document.getElementById("form");
 const photoInput = document.getElementById("photo");
 const removeButton = document.getElementById("remove-photo");
-const error = document.getElementById("error");
 const vehicleSet = document.getElementById("vehicles");
 let photo = null;
 let picked = null;
-
-function showError(message) {
-    error.textContent = message;
-    error.hidden = !message;
-}
 
 function pictureOf(box) {
     let image = box.querySelector("img");
@@ -103,6 +94,4 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
-load()
-    .catch((err) => showError(err.message))
-    .finally(() => form.removeAttribute("aria-busy"));
+loadPage(load, form);

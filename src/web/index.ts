@@ -1,10 +1,11 @@
 import express, { NextFunction, Request, Response } from "express";
 import fs from "fs";
 import path from "path";
+import { view } from "./layout.js";
 
 const ROOT = path.join(import.meta.dirname, "..", "..");
 const ROUTES = path.join(ROOT, "web", "routes");
-// same as HOME in web/lib/common.js
+// same as HOME in web/lib/urls.js
 export const HOME = "/web/home";
 export const LOGIN = "/login";
 // the pages a visitor needs before logging in stay outside /web
@@ -44,8 +45,7 @@ const licence = (file: string) => (request: Request, response: Response) =>
 const router = express.Router();
 
 for (const name of findPages()) {
-    const file = path.join(ROUTES, name, "page.html");
-    router.get(ROOT_PAGES.has(name) ? `/${name}` : `/web/${name}`, access(name), (request, response) => response.sendFile(file));
+    router.get(ROOT_PAGES.has(name) ? `/${name}` : `/web/${name}`, access(name), (request, response) => response.type("html").send(view(name)));
 }
 router.use("/web/lib", assets(path.join(ROOT, "web", "lib")));
 router.use("/web", assets(ROUTES));

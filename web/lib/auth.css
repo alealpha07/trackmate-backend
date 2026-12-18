@@ -1,0 +1,15 @@
+.auth-page { min-height: 100vh; }
+.auth-page > .app-bar { box-shadow: var(--shadow); }
+.auth { width: 100%; max-width: 400px; margin: 0 auto; padding: 40px 24px 24px; }
+/* the app puts the logo on a white disc in dark mode */
+.auth .logo { display: block; width: 160px; height: 160px; margin: 0 auto 24px; border-radius: 50%; background: var(--logo-bg); }
+.auth form { display: grid; gap: 20px; }
+.auth input:not([type=checkbox]) { padding: 10px 4px; background: none; border-radius: 0; font-size: 1rem; }
+.auth input:not([type=checkbox]):focus { padding-bottom: 9px; }
+.auth .button { margin-top: 8px; }
+.auth .switch { margin: 24px 0 0; text-align: center; }
+.auth .switch a { text-decoration: none; }
+.auth .switch a:hover { text-decoration: underline; }
+.auth .terms { display: flex; align-items: flex-start; gap: 12px; margin: 0; color: var(--text); font-size: .9rem; }
+.auth .terms input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; padding: 0; accent-color: var(--primary); }
+.auth .legal-links { padding: 0; margin: 16px 0 0; }

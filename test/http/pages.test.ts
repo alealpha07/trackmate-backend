@@ -173,6 +173,21 @@ describe("headers and the front door", () => {
         await agent.get("/auth/user").expect(200);
     });
 
+    test("each page comes in the shared layout, with the styles of the components it uses", async () => {
+        const { agent } = await signIn(app, "styled");
+        const home = (await agent.get("/web/home").expect(200)).text;
+        expect(home).toContain("<title>TrackMate · Home</title>");
+        expect(home).toContain('<link rel="stylesheet" href="/web/lib/components/post-card/post-card.css">');
+        expect(home).toContain('<link rel="stylesheet" href="/web/home/page.css">');
+        expect(home).toContain('<script type="module" src="/web/lib/app.js"></script>');
+        expect(home).toContain('<script type="module" src="/web/home/page.js"></script>');
+        for (const [, href] of home.matchAll(/href="(\/web\/[^"]+)"/g)) await agent.get(href).expect(200);
+        const login = (await client(app).get("/login").expect(200)).text;
+        expect(login).toContain("<title>TrackMate</title>");
+        expect(login).toContain('<link rel="stylesheet" href="/web/lib/auth.css">');
+        expect(login).not.toContain("post-card");
+    });
+
     test("bodies that are too large or broken", async () => {
         await client(app).post("/auth/login").send({ username: "x", password: "y".repeat(1024 * 1024) })
             .expect(413, text("en", "server.too-large"));
