@@ -29,14 +29,21 @@ export const HIGHWAY_WHITELIST = [
 // railways that make a crossing at grade
 export const RAILWAYS = ["tram", "rail", "light_rail", "narrow_gauge"];
 
+// no public fallbacks: which servers to use is the deployment's choice, see example.env
+export function requiredEnv(name: string): string {
+    const value = process.env[name]?.trim();
+    if (!value) throw new Error(`${name} is not set, see example.env`);
+    return value;
+}
+
 // comma separated, tried in order
-export const OVERPASS_ENDPOINTS = (process.env.OVERPASS_ENDPOINT || "https://overpass-api.de/api/interpreter")
+export const OVERPASS_ENDPOINTS = requiredEnv("OVERPASS_ENDPOINT")
     .split(",")
     .map((url) => url.trim())
     .filter(Boolean);
 export const CONTACT_EMAIL = "alealphatv@gmail.com";
 // Overpass mirrors reject generic User-Agents
-export const OVERPASS_USER_AGENT = `trackmate-backend/1.0 (SafeTrack thesis, route planner, ${CONTACT_EMAIL})`;
+export const OVERPASS_USER_AGENT = `trackmate-backend/1.0 (route planner; ${CONTACT_EMAIL})`;
 export const OVERPASS_TIMEOUT_SECONDS = 120;
 // overpass-api.de policy: no parallel requests
 export const OVERPASS_MAX_PARALLEL = 1;
@@ -46,12 +53,12 @@ export const OSM_CACHE_DIR = process.env.OSM_CACHE_DIR || path.join(import.meta.
 export const OSM_CACHE_TTL_DAYS = Number(process.env.OSM_CACHE_TTL_DAYS) || 30;
 export const OSM_CACHE_MAX_MB = Number(process.env.OSM_CACHE_MAX_MB) || 1024;
 // Copernicus GLO-30, 30 m grid, no key needed
-export const DEM_URL = process.env.DEM_URL || "https://copernicus-dem-30m.s3.amazonaws.com";
+export const DEM_URL = requiredEnv("DEM_URL");
 export const DEM_CACHE_DIR = process.env.DEM_CACHE_DIR || path.join(import.meta.dirname, "..", "..", "cache", "dem");
 // Italy is about 45 tiles, 1.8 GB
 export const DEM_CACHE_TTL_DAYS = Number(process.env.DEM_CACHE_TTL_DAYS) || 365;
 export const DEM_CACHE_MAX_MB = Number(process.env.DEM_CACHE_MAX_MB) || 2048;
-export const VALHALLA_URL = (process.env.VALHALLA_URL || "https://valhalla1.openstreetmap.de").replace(/\/+$/, "");
+export const VALHALLA_URL = requiredEnv("VALHALLA_URL").replace(/\/+$/, "");
 // FOSSGIS wants the app and a contact in the User-Agent
 export const VALHALLA_USER_AGENT = `trackmate-backend/1.0 (turn-by-turn instructions, ${CONTACT_EMAIL})`;
 // the Valhalla README asks published apps to send this

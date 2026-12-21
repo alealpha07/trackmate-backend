@@ -23,6 +23,8 @@ services:
       # tile cache limits (days, MB)
       - OSM_CACHE_TTL_DAYS=30
       - OSM_CACHE_MAX_MB=2048
+      # Copernicus GLO-30 heights, no key needed
+      - DEM_URL=https://copernicus-dem-30m.s3.amazonaws.com
       - DEM_CACHE_TTL_DAYS=365
       - DEM_CACHE_MAX_MB=2048
       # turn-by-turn instructions, the public FOSSGIS server allows at most 1 request a second
@@ -33,3 +35,5 @@ services:
       # route plans running at once, across all users
       - PLAN_MAX_CONCURRENT=2
       - STADIA_API_KEY=PUT_YOUR_STADIA_API_KEY
+      # full place search, on top of the Stadia autocomplete
+      - PHOTON_URL=https://photon.komoot.io/api
