@@ -1,13 +1,15 @@
 import { elevationExtent, planningBBox } from "./data/bbox.js";
 import { buildGraph } from "./graph/buildGraph.js";
 import { capDetour } from "./search/cappedRoute.js";
-import { DISPLAY_CYCLING_SPEED_KMH, GRAPH_CACHE_MAX_EDGES } from "./config.js";
+import { DISPLAY_CYCLING_SPEED_KMH, DISPLAY_WALKING_SPEED_KMH, GRAPH_CACHE_MAX_EDGES } from "./config.js";
 import { markSnappable, nearestNode } from "./graph/snap.js";
 import { loadDemTiles, loadElevation } from "./data/elevation.js";
 import { buildAdjacency, dijkstra } from "./search/dijkstra.js";
-import { edgeCost, edgePenalties } from "./search/edgeWeight.js";
+import { edgeCost, edgePenalties, edgeRisk } from "./search/edgeWeight.js";
 import { loadTiles } from "./data/tileCache.js";
-import { GraphEdge, LatLng, PlannedRoute, Policy, RouteFilters, RouteLeg, RouteStats, RoutingGraph, TrackPoint } from "./types.js";
+import {
+    GraphEdge, LatLng, PlannedRoute, Policy, Profile, RouteFilters, RouteLeg, RouteStats, RoutingGraph, TrackPoint,
+} from "./types.js";
 
 interface CachedGraph {
     graph: RoutingGraph;
@@ -42,8 +44,10 @@ async function cachedGraph(key: string, build: () => Promise<CachedGraph>): Prom
 
 type SoftStats = Pick<RouteStats, "offBikeways" | "highStress" | "unpaved">;
 
-function stats(distance: number, risk: number, soft: SoftStats): RouteStats {
-    return { distance, duration: distance / (DISPLAY_CYCLING_SPEED_KMH / 3.6), risk, ...soft };
+const DISPLAY_SPEED_KMH: Record<Profile, number> = { bicycle: DISPLAY_CYCLING_SPEED_KMH, foot: DISPLAY_WALKING_SPEED_KMH };
+
+function stats(profile: Profile, distance: number, risk: number, soft: SoftStats): RouteStats {
+    return { distance, duration: distance / (DISPLAY_SPEED_KMH[profile] / 3.6), risk, ...soft };
 }
 
 function softStats(edges: GraphEdge[], filters: RouteFilters): SoftStats {
@@ -60,9 +64,12 @@ function latLng(graph: RoutingGraph, id: string): LatLng {
 }
 
 export interface PlanOptions {
+    profile?: Profile;
     policy: Policy;
     filters: RouteFilters;
     maxDetour?: number | null;
+    // pedestrians only: unlit ways weigh more
+    night?: boolean;
 }
 
 // each leg gets its own graph, legs are joined end to end
@@ -74,7 +81,10 @@ export async function planRoute(
 ): Promise<PlannedRoute | { unreachableLeg: number }> {
     const boxes = points.slice(1).map((end, i) => planningBBox(points[i], end));
     const [legTiles] = await Promise.all([loadTiles(boxes, signal, onProgress), ...boxes.map((box) => loadDemTiles(box, signal))]);
-    const cost = edgeCost(options.policy);
+    const profile = options.profile ?? "bicycle";
+    const risk = edgeRisk(profile, options.night ?? false);
+    const cost = edgeCost(options.policy, risk);
+    const riskOf = (edges: GraphEdge[]) => edges.reduce((sum, e) => sum + e.distance * risk(e), 0);
     const penalties = edgePenalties(options.filters, cost);
 
     const track: TrackPoint[] = [];
@@ -87,10 +97,10 @@ export async function planRoute(
         signal.throwIfAborted();
 
         const { key, elements } = legTiles[i];
-        const { graph, adjacency } = await cachedGraph(key, async () => {
+        const { graph, adjacency } = await cachedGraph(`${profile}|${key}`, async () => {
             const data = elements();
             const elevation = await loadElevation(elevationExtent(data, boxes[i]), signal);
-            const graph = buildGraph(data, boxes[i], elevation);
+            const graph = buildGraph(data, boxes[i], elevation, profile);
             const adjacency = buildAdjacency(graph);
             markSnappable(graph, adjacency);
             return { graph, adjacency };
@@ -112,7 +122,7 @@ export async function planRoute(
         }
         routeEdges.push(...result.edges);
         legs.push({
-            ...stats(result.totalDistanceMeters, result.totalRisk, softStats(result.edges, options.filters)),
+            ...stats(profile, result.totalDistanceMeters, riskOf(result.edges), softStats(result.edges, options.filters)),
             from: latLng(graph, startId),
             to: latLng(graph, endId),
         });
@@ -120,5 +130,5 @@ export async function planRoute(
     }
 
     const total = (field: "distance" | "risk") => legs.reduce((sum, l) => sum + l[field], 0);
-    return { track, ...stats(total("distance"), total("risk"), softStats(routeEdges, options.filters)), legs };
+    return { track, ...stats(profile, total("distance"), total("risk"), softStats(routeEdges, options.filters)), legs };
 }

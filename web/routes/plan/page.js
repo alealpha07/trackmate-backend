@@ -1,6 +1,7 @@
 import { api, apiStream, applyTranslations, flash, LANGUAGE, t } from "/web/lib/common.js";
 import { ICONS } from "/web/lib/icons.js";
 import { boundsOf, createMap, cssVar, lineCoordinates, maplibregl, pinElement } from "/web/lib/map.js";
+import { isDark } from "/web/lib/sun.js";
 import { LOGIN, trackUrl } from "/web/lib/urls.js";
 
 const SEARCH_MIN_CHARS = 3;
@@ -67,6 +68,8 @@ new ResizeObserver(() => document.documentElement.style.setProperty("--panel-hei
 
 // #region state
 const rows = [];
+// night follows the sun at the start until the user sets it
+let nightTouched = false;
 let activeRow = null; // the row a map tap fills
 let currentRoute = null;
 let planSequence = 0; // ignore responses of outdated requests
@@ -163,6 +166,7 @@ function renumberStops() {
 }
 
 function routeChanged() {
+    presetNight();
     cancelPlanning();
     clearRoute();
     showStatus("");
@@ -236,9 +240,20 @@ function updateFilterGroups() {
     const vehicle = document.getElementById("vehicle").value;
     const policy = document.querySelector("input[name=policy]:checked").value;
     document.querySelectorAll(".filters").forEach((group) => {
-        const { vehicle: forVehicle, policy: forPolicy } = group.dataset;
-        group.hidden = (forVehicle && forVehicle !== vehicle) || (forPolicy && forPolicy !== policy);
+        const { policy: forPolicy } = group.dataset;
+        group.hidden = forPolicy && forPolicy !== policy;
     });
+    document.querySelectorAll(".options [data-vehicle]").forEach((el) => (el.hidden = el.dataset.vehicle !== vehicle));
+    document.querySelectorAll("[data-i18n-title-foot]").forEach((el) => {
+        el.title = t(vehicle === "foot" ? el.dataset.i18nTitleFoot : el.dataset.i18nTitle);
+    });
+    presetNight();
+}
+
+function presetNight() {
+    const start = rows[0]?.point;
+    if (nightTouched || !start) return;
+    document.querySelector("input[name=night]").checked = isDark(start.lat, start.lng);
 }
 
 function maxDetour() {
@@ -255,13 +270,15 @@ function showMaxDetour() {
 
 function selectedOptions() {
     const filters = {};
-    document.querySelectorAll(".filters:not([hidden]) input[type=checkbox]").forEach((input) => (filters[input.name] = input.checked));
+    const shown = [...document.querySelectorAll(".filters input[type=checkbox]")].filter((input) => !input.closest("[hidden]"));
+    shown.filter((input) => input.name !== "night").forEach((input) => (filters[input.name] = input.checked));
     const options = {
         vehicle: document.getElementById("vehicle").value,
         policy: document.querySelector("input[name=policy]:checked").value,
         filters,
     };
     if (maxDetour() !== null) options.maxDetour = maxDetour();
+    if (shown.some((input) => input.name === "night")) options.night = document.querySelector("input[name=night]").checked;
     return options;
 }
 
@@ -594,6 +611,8 @@ async function loadVehicles() {
 }
 
 planButton.addEventListener("click", plan);
+// before routeChanged, which presets night
+document.querySelector("input[name=night]").addEventListener("change", () => (nightTouched = true));
 document.querySelectorAll("input[name=policy], #vehicle").forEach((el) => el.addEventListener("change", updateFilterGroups));
 document.querySelectorAll("input[name=policy], .filters input, #vehicle").forEach((el) => el.addEventListener("change", routeChanged));
 document.querySelector("input[name=maxDetour]").addEventListener("input", showMaxDetour);

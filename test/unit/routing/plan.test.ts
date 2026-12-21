@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { planRoute, PlanOptions } from "../../../src/routing/plan.js";
 import { haversineMeters } from "../../../src/routing/haversine.js";
-import { DISPLAY_CYCLING_SPEED_KMH } from "../../../src/routing/config.js";
+import { DISPLAY_CYCLING_SPEED_KMH, DISPLAY_WALKING_SPEED_KMH } from "../../../src/routing/config.js";
 import { LatLng, PlannedRoute } from "../../../src/routing/types.js";
 
 // inside the fixture tiles, where Safest takes a longer and safer way
@@ -52,6 +52,19 @@ describe("planRoute on the fixture tiles", () => {
         expect(route.highStress).toBeGreaterThanOrEqual(0);
         expect(route.offBikeways).toBeLessThanOrEqual(route.distance);
         expect((await plan([START, END])).unpaved).toBeUndefined();
+    });
+
+    test("pedestrians: walking duration, their own graph, night only adds risk", async () => {
+        const walk = await plan([START, END], { profile: "foot" });
+        expect(walk.duration).toBeCloseTo(walk.distance / (DISPLAY_WALKING_SPEED_KMH / 3.6));
+        // the bicycle graph of the same tiles stays separate in the cache
+        const ride = await plan([START, END]);
+        expect(ride.risk).not.toBeCloseTo(walk.risk);
+        expect((await plan([START, END], { profile: "foot" })).risk).toBe(walk.risk);
+
+        const day = await plan([START, END], { profile: "foot", policy: "safest" });
+        const night = await plan([START, END], { profile: "foot", policy: "safest", night: true });
+        expect(night.risk).toBeGreaterThanOrEqual(day.risk);
     });
 
     test("stops: one leg each, joined end to end", async () => {

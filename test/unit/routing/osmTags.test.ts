@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import {
-    bicycleAllowed, bicycleDirection, bikeInfra, carDirection, drivingSide, drivingSideIn, hasConstruction,
-    hasEmbeddedRails, hasParkedCars, isPaved, lanesPerDirection, maxspeedKmh, totalLanes,
+    bicycleAllowed, bicycleDirection, bikeInfra, carDirection, drivingSide, drivingSideIn, footAllowed, hasConstruction,
+    hasEmbeddedRails, hasParkedCars, hasSidewalk, isLit, isPaved, lanesPerDirection, maxspeedKmh, taggedMaxspeedKmh,
+    totalLanes,
 } from "../../../src/routing/graph/osmTags.js";
 
 describe("access and direction", () => {
@@ -111,5 +112,39 @@ describe("speed and lanes", () => {
         expect(lanesPerDirection({ lanes: "4" }, "forward")).toBe(2);
         expect(lanesPerDirection({ lanes: "3", "lanes:forward": "2" }, "forward")).toBe(2);
         expect(lanesPerDirection({ lanes: "2", oneway: "yes" }, "forward")).toBe(2);
+    });
+});
+
+describe("pedestrians", () => {
+    test("footAllowed", () => {
+        expect(footAllowed({ foot: "designated" })).toBe(true);
+        expect(footAllowed({ foot: "no" })).toBe(false);
+        expect(footAllowed({})).toBe(false);
+    });
+
+    test("hasSidewalk: untagged and separate count as none", () => {
+        expect(hasSidewalk({ sidewalk: "both" })).toBe(true);
+        expect(hasSidewalk({ "sidewalk:left": "yes", "sidewalk:right": "no" })).toBe(true);
+        expect(hasSidewalk({ sidewalk: "separate" })).toBe(false);
+        expect(hasSidewalk({ "sidewalk:both": "separate" })).toBe(false);
+        expect(hasSidewalk({})).toBe(false);
+    });
+
+    test("isLit: the tag, else lit in town and dark on paths and fast roads", () => {
+        expect(isLit({ highway: "path", lit: "yes" }, 50)).toBe(true);
+        expect(isLit({ highway: "residential", lit: "no" }, 30)).toBe(false);
+        expect(isLit({ highway: "residential", lit: "sunset-sunrise" }, 30)).toBe(true);
+        expect(isLit({ highway: "residential" }, 50)).toBe(true);
+        expect(isLit({ highway: "primary" }, 70)).toBe(false);
+        expect(isLit({ highway: "pedestrian" }, 50)).toBe(true);
+        expect(isLit({ highway: "footway", footway: "sidewalk" }, 50)).toBe(true);
+        expect(isLit({ highway: "footway" }, 50)).toBe(false);
+        expect(isLit({ highway: "steps" }, 50)).toBe(false);
+    });
+
+    test("taggedMaxspeedKmh: null when nothing is mapped", () => {
+        expect(taggedMaxspeedKmh({ maxspeed: "30" }, "forward")).toBe(30);
+        expect(taggedMaxspeedKmh({}, "forward")).toBeNull();
+        expect(maxspeedKmh({}, "forward")).toBe(50);
     });
 });

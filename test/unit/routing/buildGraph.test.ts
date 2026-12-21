@@ -2,7 +2,9 @@ import { describe, expect, test } from "vitest";
 import { buildGraph } from "../../../src/routing/graph/buildGraph.js";
 import { markSnappable, nearestNode } from "../../../src/routing/graph/snap.js";
 import { buildAdjacency } from "../../../src/routing/search/dijkstra.js";
-import { HAZARD_OR, ROUTE_TYPE_OR } from "../../../src/routing/graph/riskTable.js";
+import {
+    FOOT_HAZARD_OR, FOOT_ROUTE_TYPE_OR, HAZARD_OR, ROUTE_TYPE_OR, slopeOR, speedOR,
+} from "../../../src/routing/graph/riskTable.js";
 import { OverpassElement, Tags } from "../../../src/routing/types.js";
 import { nodeAt } from "../../helpers/graph.js";
 
@@ -129,6 +131,82 @@ describe("buildGraph", () => {
     test("only nodes on routable ways are kept", () => {
         const graph = buildGraph([...NODES, way(10, [1, 2], { highway: "residential" })], BBOX);
         expect(Object.keys(graph.nodes).sort()).toEqual(["1", "2"]);
+    });
+});
+
+describe("buildGraph for pedestrians", () => {
+    const footEdgesOf = (elements: OverpassElement[], elevation?: (lat: number, lon: number) => number) =>
+        buildGraph([...NODES, ...elements], BBOX, elevation, "foot").edges;
+
+    test("steps and footways are walkable, motor roads and closed ways are not", () => {
+        expect(footEdgesOf([
+            way(12, [4, 5], { highway: "footway" }),
+            way(14, [1, 9], { highway: "steps" }),
+        ])).toHaveLength(4);
+        expect(footEdgesOf([
+            way(15, [2, 9], { highway: "motorway" }),
+            way(16, [3, 9], { highway: "residential", foot: "no" }),
+            way(13, [5, 6], { highway: "residential", access: "private" }),
+            way(17, [4, 9], { highway: "trunk" }),
+            way(18, [1, 2], { highway: "cycleway" }),
+            way(19, [2, 3], { highway: "primary", foot: "use_sidepath" }),
+        ])).toHaveLength(0);
+        expect(footEdgesOf([way(17, [4, 9], { highway: "trunk", sidewalk: "both" })])).toHaveLength(2);
+        expect(footEdgesOf([way(18, [1, 2], { highway: "cycleway", foot: "yes" })])).toHaveLength(2);
+    });
+
+    test("pedestrian squares are walked along their edge, bikes skip them", () => {
+        const square = way(40, [1, 2, 9, 1], { highway: "pedestrian", area: "yes", bicycle: "yes" });
+        expect(footEdgesOf([square])).toHaveLength(6);
+        expect(edgesOf([square])).toHaveLength(0);
+    });
+
+    test("car one-ways are walked both ways, unless oneway:foot", () => {
+        expect(footEdgesOf([way(11, [3, 4], { highway: "residential", oneway: "yes" })])).toHaveLength(2);
+        expect(footEdgesOf([way(11, [3, 4], { highway: "footway", "oneway:foot": "yes" })]).map((e) => e.id)).toEqual(["11:0:f"]);
+    });
+
+    test("road risk: sidewalk, speed limit and one-way", () => {
+        const [sidewalk] = footEdgesOf([way(20, [1, 2], { highway: "secondary", sidewalk: "both", maxspeed: "30" })]);
+        expect(sidewalk.routeType).toBe("road_sidewalk");
+        expect(sidewalk.risk).toBeCloseTo(FOOT_ROUTE_TYPE_OR.road_sidewalk * speedOR(30));
+        const [oneway] = footEdgesOf([way(21, [1, 2], { highway: "residential", oneway: "yes" })]);
+        expect(oneway.risk).toBeCloseTo(FOOT_HAZARD_OR.oneway);
+        const [service] = footEdgesOf([way(22, [1, 2], { highway: "service" })]);
+        expect(service.risk).toBeCloseTo(speedOR(20));
+        const [square] = footEdgesOf([way(23, [1, 2], { highway: "pedestrian" })]);
+        expect(square.risk).toBe(FOOT_ROUTE_TYPE_OR.car_free);
+    });
+
+    test("a crossing takes the speed of the road it crosses", () => {
+        const edges = footEdgesOf([
+            way(30, [1, 2, 3], { highway: "primary", maxspeed: "70", oneway: "yes" }),
+            way(31, [9, 2], { highway: "footway", footway: "crossing", crossing: "traffic_signals" }),
+        ]);
+        const crossing = edges.find((e) => e.id === "31:0:f")!;
+        expect(crossing.routeType).toBe("crossing");
+        expect(crossing.risk).toBeCloseTo(speedOR(70) * FOOT_HAZARD_OR.oneway * FOOT_HAZARD_OR.signals);
+    });
+
+    test("slope on roads, not on car-free ways; no rails hazard", () => {
+        const elevation = (_lat: number, lon: number) => (lon - 10.33) * 78_800 * 0.1;
+        const edges = footEdgesOf([
+            way(50, [1, 2, 3], { highway: "residential", sidewalk: "both" }),
+            way(51, [4, 5, 6], { highway: "footway" }),
+            way(52, [9, 2], { railway: "tram" }),
+        ], elevation);
+        const road = edges.find((e) => e.id === "50:1:b")!;
+        expect(road.risk).toBeCloseTo(FOOT_ROUTE_TYPE_OR.road_sidewalk * slopeOR(road.grade));
+        expect(edges.find((e) => e.id === "51:0:f")!.risk).toBe(FOOT_ROUTE_TYPE_OR.car_free);
+        const arriving = edges.find((e) => e.id === "50:0:f")!;
+        expect(arriving.risk).toBeCloseTo(FOOT_ROUTE_TYPE_OR.road_sidewalk * slopeOR(arriving.grade));
+    });
+
+    test("lit from the tag or the default", () => {
+        const [dark] = footEdgesOf([way(60, [1, 2], { highway: "path" })]);
+        const [lit] = footEdgesOf([way(61, [1, 2], { highway: "path", lit: "yes" })]);
+        const [street] = footEdgesOf([way(62, [1, 2], { highway: "residential" })]);
+        expect([dark.lit, lit.lit, street.lit]).toEqual([false, true, true]);
     });
 });
 

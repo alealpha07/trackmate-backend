@@ -1,15 +1,19 @@
 import { HIGHWAY_WHITELIST, OVERPASS_ENDPOINTS, OVERPASS_TIMEOUT_SECONDS, OVERPASS_USER_AGENT, RAILWAYS } from "../config.js";
 import { BBox, OverpassElement, OverpassResponse } from "../types.js";
 
+// pedestrian squares (area=yes) are walked along their edge, as in OSRM
 function buildQuery(bbox: BBox): string {
     const box = [bbox.south, bbox.west, bbox.north, bbox.east].map((v) => v.toFixed(6)).join(",");
     return `
 [out:json][timeout:${OVERPASS_TIMEOUT_SECONDS}];
-way["highway"~"^(${HIGHWAY_WHITELIST.join("|")})$"]
-   ["highway"!="proposed"]
-   ["highway"!="construction"]
-   ["area"!="yes"]
-   (${box})->.roads;
+(
+  way["highway"~"^(${HIGHWAY_WHITELIST.join("|")})$"]
+     ["highway"!="proposed"]
+     ["highway"!="construction"]
+     ["area"!="yes"]
+     (${box});
+  way["highway"="pedestrian"]["area"="yes"](${box});
+)->.roads;
 way["railway"~"^(${RAILWAYS.join("|")})$"](${box})->.rails;
 .roads out body;
 .rails out body;

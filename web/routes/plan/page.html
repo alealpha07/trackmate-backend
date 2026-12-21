@@ -58,21 +58,22 @@
 
                 <fieldset class="segmented">
                     <legend data-i18n="plan.policy"></legend>
-                    <label data-i18n-title="plan.safestHint"><input type="radio" name="policy" value="safest" checked><span data-i18n="plan.safest"></span></label>
-                    <label data-i18n-title="plan.shortestHint"><input type="radio" name="policy" value="shortest"><span data-i18n="plan.shortest"></span></label>
+                    <label data-i18n-title="plan.safestHint" data-i18n-title-foot="plan.safestHintFoot"><input type="radio" name="policy" value="safest" checked><span data-i18n="plan.safest"></span></label>
+                    <label data-i18n-title="plan.shortestHint" data-i18n-title-foot="plan.shortestHintFoot"><input type="radio" name="policy" value="shortest"><span data-i18n="plan.shortest"></span></label>
                 </fieldset>
 
-                <fieldset class="filters" data-vehicle="bicycle" data-policy="safest">
+                <fieldset class="filters" data-policy="safest">
                     <legend data-i18n="plan.safetyFilters"></legend>
-                    <label class="toggle" data-i18n-title="plan.cyclewaysOnlyHint"><input type="checkbox" name="cyclewaysOnly"><span data-i18n="plan.cyclewaysOnly"></span></label>
-                    <label class="toggle" data-i18n-title="plan.avoidLts4Hint"><input type="checkbox" name="avoidLts4"><span data-i18n="plan.avoidLts4"></span></label>
+                    <label class="toggle" data-vehicle="bicycle" data-i18n-title="plan.cyclewaysOnlyHint"><input type="checkbox" name="cyclewaysOnly"><span data-i18n="plan.cyclewaysOnly"></span></label>
+                    <label class="toggle" data-vehicle="bicycle" data-i18n-title="plan.avoidLts4Hint"><input type="checkbox" name="avoidLts4"><span data-i18n="plan.avoidLts4"></span></label>
+                    <label class="toggle" data-vehicle="foot" data-i18n-title="plan.nightHint"><input type="checkbox" name="night"><span data-i18n="plan.night"></span></label>
                     <label class="detour" data-i18n-title="plan.maxDetourHint">
                         <span class="detour-head"><span data-i18n="plan.maxDetour"></span><output id="max-detour-value"></output></span>
                         <input type="range" name="maxDetour" min="0" max="4" step="1" value="2" data-i18n-label="plan.maxDetour">
                     </label>
                 </fieldset>
 
-                <fieldset class="filters" data-vehicle="bicycle">
+                <fieldset class="filters">
                     <legend data-i18n="plan.preferences"></legend>
                     <label class="toggle" data-i18n-title="plan.avoidUnpavedHint"><input type="checkbox" name="avoidUnpaved"><span data-i18n="plan.avoidUnpaved"></span></label>
                 </fieldset>

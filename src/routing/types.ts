@@ -1,6 +1,8 @@
-import { FILTERS, POLICIES } from "./config.js";
+import { FILTERS, POLICIES, PROFILES } from "./config.js";
 
 export type Policy = (typeof POLICIES)[number];
+
+export type Profile = (typeof PROFILES)[number];
 
 export type FilterName = (typeof FILTERS)[number];
 // all soft, so a trip always has a route
@@ -70,6 +72,17 @@ export type RouteType =
     | "sidewalk"
     | "major_parked";
 
+// pedestrian road types, from several studies (FOOT_ROUTE_TYPE_OR)
+export type FootRouteType =
+    | "car_free"
+    | "shared_segregated"
+    | "shared_mixed"
+    | "separate_sidewalk"
+    | "living_street"
+    | "road_sidewalk"
+    | "crossing"
+    | "road_no_sidewalk";
+
 // meters, 0 at sea
 export type Elevation = (lat: number, lon: number) => number;
 
@@ -80,7 +93,7 @@ export interface GraphEdge {
     to: number;
     // meters
     distance: number;
-    routeType: RouteType;
+    routeType: RouteType | FootRouteType;
     // road type times hazards
     risk: number;
     // negative downhill
@@ -88,6 +101,7 @@ export interface GraphEdge {
     lts: Lts;
     bikeway: boolean;
     unpaved: boolean;
+    lit: boolean;
 }
 
 export interface GraphNode {

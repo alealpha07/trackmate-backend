@@ -158,12 +158,16 @@ function parseSpeed(value: string | undefined): number | null {
     return byCountry[parts[0] ?? ""]?.[kind] ?? implicit[kind] ?? null;
 }
 
-export function maxspeedKmh(tags: Tags, direction: Direction): number {
+export function taggedMaxspeedKmh(tags: Tags, direction: Direction): number | null {
     for (const key of [`maxspeed:${direction}`, "maxspeed", "maxspeed:type", "source:maxspeed", "zone:maxspeed"]) {
         const speed = parseSpeed(tags[key]);
         if (speed !== null) return speed;
     }
-    return DEFAULT_MAXSPEED_KMH;
+    return null;
+}
+
+export function maxspeedKmh(tags: Tags, direction: Direction): number {
+    return taggedMaxspeedKmh(tags, direction) ?? DEFAULT_MAXSPEED_KMH;
 }
 
 function positiveInt(value: string | undefined): number | null {
@@ -180,4 +184,26 @@ export function lanesPerDirection(tags: Tags, direction: Direction): number {
     const total = totalLanes(tags);
     if (carDirection(tags)) return total;
     return positiveInt(tags[`lanes:${direction}`]) ?? Math.max(1, Math.floor(total / 2));
+}
+
+const FOOT_ALLOWED = ["yes", "designated", "permissive"];
+
+export function footAllowed(tags: Tags): boolean {
+    return FOOT_ALLOWED.includes(tags.foot ?? "");
+}
+
+// separate means the sidewalk is its own way, so the road itself has none
+export function hasSidewalk(tags: Tags): boolean {
+    if (["both", "left", "right", "yes"].includes(tags.sidewalk ?? "")) return true;
+    return ["both", "left", "right"].some((s) => tags[`sidewalk:${s}`] === "yes");
+}
+
+// untagged: lit in town, dark on paths, in parks and on fast roads
+export function isLit(tags: Tags, speedKmh: number): boolean {
+    if (tags.lit) return !["no", "disused"].includes(tags.lit);
+    const highway = tags.highway;
+    if (highway === "pedestrian") return true;
+    if (highway === "footway") return tags.footway === "sidewalk" || tags.footway === "crossing";
+    if (PATH_HIGHWAYS.includes(highway) || highway === "steps") return false;
+    return speedKmh <= DEFAULT_MAXSPEED_KMH;
 }

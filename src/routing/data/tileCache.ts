@@ -30,8 +30,11 @@ function tileKey(tile: Tile): string {
     return `${tile.x}_${tile.y}`;
 }
 
+// raise when the Overpass query changes, so tiles saved by the old one are fetched again (2: pedestrian areas)
+const TILE_FORMAT = 2;
+
 function tilePath(tile: Tile): string {
-    return path.join(OSM_CACHE_DIR, `${tileKey(tile)}.json.gz`);
+    return path.join(OSM_CACHE_DIR, `${tileKey(tile)}.v${TILE_FORMAT}.json.gz`);
 }
 
 function tileBBox(tile: Tile): BBox {

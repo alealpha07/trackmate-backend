@@ -81,15 +81,24 @@ export const MAX_PLAN_DISTANCE_METERS = 50_000;
 export const MAX_PLAN_STOPS = 10;
 export const BBOX_BUFFER_METERS = 2_000;
 
-// only for the displayed duration (OSRM bicycle default)
+// only for the displayed duration (OSRM bicycle and foot defaults)
 export const DISPLAY_CYCLING_SPEED_KMH = 15;
+export const DISPLAY_WALKING_SPEED_KMH = 5;
 
 // used when a road has no speed limit or lanes mapped
 export const DEFAULT_MAXSPEED_KMH = 50;
 export const DEFAULT_LANES = 2;
+// pedestrians: living streets, and service roads with no limit mapped (parking aisles, driveways)
+export const SLOW_TRAFFIC_KMH = 20;
 
 export const POLICIES = ["safest", "shortest"] as const;
 export const FILTERS = ["cyclewaysOnly", "avoidUnpaved", "avoidLts4"] as const;
+// the vehicle classes the planner routes
+export const PROFILES = ["bicycle", "foot"] as const;
+export const PROFILE_FILTERS: Record<(typeof PROFILES)[number], readonly (typeof FILTERS)[number][]> = {
+    bicycle: FILTERS,
+    foot: ["avoidUnpaved"],
+};
 
 function hostOf(url?: string): string | undefined {
     try {

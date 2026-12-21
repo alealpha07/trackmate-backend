@@ -172,6 +172,7 @@
 			"policy": "Routenmodus wird nicht unterstützt!",
 			"filters": "Routenfilter werden nicht unterstützt!",
 			"max-detour": "Die maximale Mehrlänge muss ein Prozentsatz zwischen 1 und 1000 sein!",
+			"night": "Die Nachtoption muss wahr oder falsch sein!",
 			"leg-too-far": "Der Abschnitt %s ist %s km Luftlinie lang: zwischen aufeinanderfolgenden Punkten sind höchstens %s km erlaubt!",
 			"no-route-leg": "Keine Route für den Abschnitt %s gefunden!",
 			"map-data-partial": "Kartendaten nur teilweise heruntergeladen (%s von %s Bereichen). Plane erneut, um den Download fortzusetzen!",

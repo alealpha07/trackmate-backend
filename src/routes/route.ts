@@ -2,13 +2,13 @@ import express, { Request, Response } from "express";
 import { User } from "../generated/prisma/client.js";
 import { sanitizeParams, isAuthenticated } from "../utils.js";
 import { haversineMeters } from "../routing/haversine.js";
-import { FILTERS, MAX_PLAN_DISTANCE_METERS, MAX_PLAN_STOPS, POLICIES } from "../routing/config.js";
+import { FILTERS, MAX_PLAN_DISTANCE_METERS, MAX_PLAN_STOPS, POLICIES, PROFILE_FILTERS } from "../routing/config.js";
 import { planRoute } from "../routing/plan.js";
 import { PartialDownloadError } from "../routing/data/tileCache.js";
 import { geocode, isGeocodingConfigured } from "../routing/geocode.js";
 import { geocodeLimit, planLimit, releasePlanSlot, takePlanSlot } from "../limits.js";
-import { LatLng, Policy, RouteFilters } from "../routing/types.js";
-import { isPlannable } from "../vehicles.js";
+import { LatLng, Policy, Profile, RouteFilters } from "../routing/types.js";
+import { isPlannable, VEHICLES } from "../vehicles.js";
 
 const router = express.Router();
 
@@ -20,12 +20,17 @@ function parseLatLng(value: any): LatLng | null {
     return { lat, lng };
 }
 
-function parseFilters(value: any): RouteFilters | null {
+// another vehicle's filter is accepted only when off, older apps send every filter
+function parseFilters(value: any, profile: Profile): RouteFilters | null {
     if (value === undefined || value === null) return {};
     if (typeof value !== "object" || Array.isArray(value)) return null;
     const filters: RouteFilters = {};
     for (const [name, on] of Object.entries(value)) {
         if (!(FILTERS as readonly string[]).includes(name) || typeof on !== "boolean") return null;
+        if (!(PROFILE_FILTERS[profile] as readonly string[]).includes(name)) {
+            if (on) return null;
+            continue;
+        }
         filters[name as keyof RouteFilters] = on;
     }
     return filters;
@@ -76,16 +81,21 @@ router.post("/plan", isAuthenticated, planLimit, async (request: Request, respon
         if (!isPlannable(sanitizedParams.vehicle)) {
             return response.status(422).send(response.__("route.errors.vehicle"));
         }
+        const profile = VEHICLES.find((v) => v.id === sanitizedParams.vehicle)!.class as Profile;
         if (!POLICIES.includes(sanitizedParams.policy)) {
             return response.status(422).send(response.__("route.errors.policy"));
         }
-        const filters = parseFilters(request.body.filters);
+        const filters = parseFilters(request.body.filters, profile);
         if (!filters) {
             return response.status(422).send(response.__("route.errors.filters"));
         }
         const maxDetour = parseMaxDetour(request.body.maxDetour);
         if (maxDetour === undefined) {
             return response.status(422).send(response.__("route.errors.max-detour"));
+        }
+        const night = request.body.night ?? false;
+        if (typeof night !== "boolean") {
+            return response.status(422).send(response.__("route.errors.night"));
         }
         // Per leg, no total
         for (let i = 0; i < route.length - 1; i++) {
@@ -131,7 +141,12 @@ router.post("/plan", isAuthenticated, planLimit, async (request: Request, respon
 
         let planned;
         try {
-            planned = await planRoute(route, { policy: sanitizedParams.policy as Policy, filters, maxDetour }, controller.signal, onProgress);
+            planned = await planRoute(
+                route,
+                { profile, policy: sanitizedParams.policy as Policy, filters, maxDetour, night },
+                controller.signal,
+                onProgress,
+            );
         } catch (error) {
             if ((error as Error).name === "AbortError") return;
             console.error(`Route planning failed: ${(error as Error).message}`);

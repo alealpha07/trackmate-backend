@@ -52,6 +52,13 @@ describe("POST /route/plan input", () => {
         await plan({ filters: { avoidHills: true } }).expect(422, text("en", "route.errors.filters"));
         await plan({ filters: { avoidUnpaved: "yes" } }).expect(422, text("en", "route.errors.filters"));
         await plan({ filters: [] }).expect(422, text("en", "route.errors.filters"));
+        await plan({ night: "yes" }).expect(422, text("en", "route.errors.night"));
+    });
+
+    test("filters are per vehicle, another vehicle's only when off", async () => {
+        const plan = (extra: object) => planner.post("/route/plan").send(body({ vehicle: "foot", ...extra }));
+        await plan({ filters: { cyclewaysOnly: true } }).expect(422, text("en", "route.errors.filters"));
+        await plan({ filters: { avoidLts4: true, avoidUnpaved: true } }).expect(422, text("en", "route.errors.filters"));
     });
 
     test("maxDetour is a number from 1 to 1000", async () => {
@@ -84,6 +91,15 @@ describe("POST /route/plan on the fixture tiles", () => {
             await planner.post("/route/plan").send(body({ maxDetour })).expect(200);
         }
         expect(overpass.requests).toHaveLength(0);
+    });
+
+    test("on foot, at night, with older apps' filters", async () => {
+        const filters = { cyclewaysOnly: false, avoidLts4: false, avoidUnpaved: true };
+        const { body: route } = await planner.post("/route/plan")
+            .send(body({ vehicle: "foot", night: true, filters })).expect(200);
+        expect(route.unpaved).toBeGreaterThanOrEqual(0);
+        expect(route.highStress).toBeUndefined();
+        expect(route.duration).toBeGreaterThan(route.distance / (15 / 3.6) * 2);
     });
 
     test("streamed as NDJSON: progress, then the route", async () => {

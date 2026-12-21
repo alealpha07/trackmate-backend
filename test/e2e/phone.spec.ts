@@ -44,6 +44,23 @@ test.describe("the planner", () => {
         await expect(page.locator("#distance")).toBeInViewport();
         await expect(page.locator("#distance")).toHaveText(/^\d+\.\d km$/);
     });
+
+    test("on foot the night toggle fits in the sheet and is sent", async ({ page }) => {
+        await page.locator("#vehicle").selectOption("foot");
+        const night = page.locator("input[name=night]");
+        await night.scrollIntoViewIfNeeded();
+        await expect(night).toBeInViewport();
+        await night.check();
+        for (const [input, text] of [["#start-input", "44.7815, 9.846"], ["#end-input", "44.7815, 9.856"]]) {
+            await page.locator(input).fill(text);
+            await page.locator(input).press("Tab");
+        }
+        const request = page.waitForRequest("**/route/plan?stream=1");
+        await page.locator("#plan").click();
+        expect((await request).postDataJSON()).toMatchObject({ vehicle: "foot", night: true });
+        await page.locator("#distance").scrollIntoViewIfNeeded();
+        await expect(page.locator("#distance")).toHaveText(/^\d+\.\d km$/);
+    });
 });
 
 test("the track card is a sheet on the nav, the map credits sit on it", async ({ page }) => {

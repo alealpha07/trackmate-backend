@@ -13,7 +13,7 @@ export function nodeAt(x: number, y: number): GraphNode {
 
 export function edge(from: number, to: number, distance: number, extra: Partial<GraphEdge> = {}): GraphEdge {
     return {
-        id: `${from}-${to}`, from, to, distance, routeType: "local", risk: 1, grade: 0, lts: 1, bikeway: false,
+        id: `${from}-${to}`, from, to, distance, routeType: "local", risk: 1, grade: 0, lts: 1, bikeway: false, lit: true,
         unpaved: false, ...extra,
     };
 }

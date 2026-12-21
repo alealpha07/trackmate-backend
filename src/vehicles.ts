@@ -14,7 +14,7 @@ export const VEHICLES: VehicleConfig[] = [
     { id: "car", class: "motor", plannable: false, costing: "auto" },
     { id: "motorcycle", class: "motor", plannable: false, costing: "motorcycle" },
     { id: "bicycle", class: "bicycle", plannable: true, costing: "bicycle" },
-    { id: "foot", class: "foot", plannable: false, costing: "pedestrian" },
+    { id: "foot", class: "foot", plannable: true, costing: "pedestrian" },
 ];
 
 export function parseVehicle(value: unknown): Vehicle | null {

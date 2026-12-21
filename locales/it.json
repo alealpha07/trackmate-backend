@@ -172,6 +172,7 @@
 			"policy": "Criterio di percorso non supportato!",
 			"filters": "Filtri di percorso non supportati!",
 			"max-detour": "La lunghezza extra massima deve essere una percentuale tra 1 e 1000!",
+			"night": "L'opzione notte deve essere vera o falsa!",
 			"leg-too-far": "La tratta %s è di %s km in linea d'aria: tra due punti consecutivi sono consentiti al massimo %s km!",
 			"no-route-leg": "Nessun percorso trovato per la tratta %s!",
 			"map-data-partial": "Dati della mappa scaricati solo in parte (%s di %s aree). Pianifica di nuovo per continuare il download!",

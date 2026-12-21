@@ -86,6 +86,42 @@ test("a point too far away is flagged before asking the server", async ({ page }
     expect(planned).toBe(false);
 });
 
+test("on foot: the night toggle instead of the bike filters, on after sunset at the start", async ({ page }) => {
+    // 21:00 in Parma, long after sunset
+    await page.clock.setFixedTime(new Date("2026-12-21T20:00:00Z"));
+    await page.locator("#vehicle").selectOption("foot");
+    await expect(page.locator("input[name=cyclewaysOnly]")).toBeHidden();
+    await expect(page.locator("input[name=night]")).toBeVisible();
+    await expect(page.locator("input[name=night]")).not.toBeChecked();
+    await setPoint(page, "#start-input", START);
+    await setPoint(page, "#end-input", END);
+    await expect(page.locator("input[name=night]")).toBeChecked();
+
+    const night = await planAndWait(page);
+    expect(night).toMatchObject({ vehicle: "foot", policy: "safest", night: true, maxDetour: 25, filters: { avoidUnpaved: false } });
+    expect(Object.keys(night.filters)).toEqual(["avoidUnpaved"]);
+
+    // set by hand, it stays as set
+    await page.locator("input[name=night]").uncheck();
+    await setPoint(page, "#end-input", STOP);
+    await expect(page.locator("input[name=night]")).not.toBeChecked();
+    expect(await planAndWait(page)).toMatchObject({ night: false });
+
+    await page.locator("#vehicle").selectOption("bicycle");
+    await expect(page.locator("input[name=night]")).toBeHidden();
+    expect(await planAndWait(page)).not.toHaveProperty("night");
+});
+
+test("on foot in daylight the night toggle stays off", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-21T11:00:00Z"));
+    await page.locator("#vehicle").selectOption("foot");
+    await setPoint(page, "#start-input", START);
+    await setPoint(page, "#end-input", END);
+    await expect(page.locator("input[name=night]")).not.toBeChecked();
+    await page.locator(".segmented label", { hasText: en["plan.shortest"] }).click();
+    expect(await planAndWait(page)).toMatchObject({ vehicle: "foot", policy: "shortest", filters: { avoidUnpaved: false } });
+});
+
 test("the detour slider sets maxDetour", async ({ page }) => {
     await setPoint(page, "#start-input", START);
     await setPoint(page, "#end-input", END);
