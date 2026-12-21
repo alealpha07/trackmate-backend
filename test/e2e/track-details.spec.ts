@@ -92,6 +92,33 @@ test("the speed map opens fullscreen, Esc and back close it", async ({ page }) =
     await expect(section).not.toHaveClass(/fullscreen/);
 });
 
+async function redPixels(page: Page) {
+    const png = [...await page.locator("#speed-map").screenshot()];
+    return page.evaluate(async (bytes) => {
+        const image = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const context = canvas.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        const data = context.getImageData(0, 0, image.width, image.height).data;
+        let count = 0;
+        for (let i = 0; i < data.length; i += 4) if (data[i] > 200 && data[i + 1] < 110 && data[i + 2] < 100) count++;
+        return count;
+    }, png);
+}
+
+test("the speed map keeps the whole travel when zoomed out", async ({ page }) => {
+    await newUser(page, "explorer");
+    const points = Array.from({ length: 400 }, (_, i) => ({ lat: 44.7 + i * 0.0005, lng: 9.8 + 0.01 * Math.sin(i / 20) }));
+    const id = await createTrack(page.request, "Long climb", { points });
+    await createTravel(page.request, id, 900, 100, 90, { points, speeds: points.map((_, i) => (i ? 100 : 0)) });
+    await page.goto(`/web/track/details?id=${id}`);
+    await page.getByRole("button", { name: en["map.fullscreenOpen"] }).click();
+    await expect.poll(() => redPixels(page)).toBeGreaterThan(500);
+
+    for (let i = 0; i < 3; i++) await page.getByRole("button", { name: en["map.zoomOut"] }).click();
+    await expect.poll(() => redPixels(page)).toBeGreaterThan(30);
+});
+
 test("a track no one has travelled shows empty sections", async ({ page }) => {
     await logIn(page);
     const id = await createTrack(page.request, "Quiet path");

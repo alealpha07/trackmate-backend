@@ -258,6 +258,23 @@ function speedColor(fraction, stops) {
     return `rgb(${from.map((value, i) => Math.round(value + (to[i] - value) * (scaled - index))).join(", ")})`;
 }
 
+function speedGradient(coordinates, colors) {
+    const total = lengthKm(coordinates);
+    if (!total) return colors[0];
+    const gradient = ["interpolate", ["linear"], ["line-progress"]];
+    let walked = 0;
+    let last = -1;
+    coordinates.forEach((at, i) => {
+        if (i) walked += lengthKm([coordinates[i - 1], at]);
+        // line-progress stops must rise strictly, so points that did not move add nothing
+        const progress = Math.min(walked / total, 1);
+        if (progress <= last) return;
+        gradient.push(progress, colors[i]);
+        last = progress;
+    });
+    return gradient;
+}
+
 const fullscreenControl = new ButtonControl("fullscreen-control", t("map.fullscreenOpen"), ICONS.fullscreen, () => {
     if (fullscreen) history.back();
     else setFullscreen(true);
@@ -269,11 +286,12 @@ function ensureMap() {
     ({ map: speedMap } = createMap({
         container: "speed-map",
         controls: false,
-        sources: { speed: { type: "geojson", data: EMPTY } },
+        // one line with a gradient: per-segment features vanish when zoomed out, as the tiler drops anything under its tolerance
+        sources: { speed: { type: "geojson", data: EMPTY, lineMetrics: true } },
         layers: [{
             id: "speed", type: "line", source: "speed",
             layout: { "line-cap": "round", "line-join": "round" },
-            paint: { "line-color": ["get", "color"], "line-width": 5 },
+            paint: { "line-width": 5 },
         }],
     }));
     speedMap.addControl(fullscreenControl, "top-right");
@@ -290,8 +308,11 @@ function fitTrack() {
     if (bounds) speedMap.fitBounds(bounds, { padding: { top: 40, right: 64, bottom: 64, left: 40 }, maxZoom: 16, duration: 0 });
 }
 
-function setSpeedData(data) {
-    const apply = () => speedMap.getSource("speed").setData(data);
+function setSpeedData(data, gradient) {
+    const apply = () => {
+        if (gradient) speedMap.setPaintProperty("speed", "line-gradient", gradient);
+        speedMap.getSource("speed").setData(data);
+    };
     if (speedMap.getSource("speed")) apply();
     else speedMap.once("load", apply);
 }
@@ -317,14 +338,8 @@ function renderSpeedMap(shown) {
     const range = max - min || 1;
     const stops = speedStops();
     const coordinates = lineCoordinates(points);
-    setSpeedData({
-        type: "FeatureCollection",
-        features: coordinates.slice(1).map((end, i) => ({
-            type: "Feature",
-            properties: { color: speedColor((speeds[i] - min) / range, stops) },
-            geometry: { type: "LineString", coordinates: [coordinates[i], end] },
-        })),
-    });
+    const colors = speeds.map((speed) => speedColor((speed - min) / range, stops));
+    setSpeedData({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates } }, speedGradient(coordinates, colors));
     endpoints = [["A", t("track.start"), coordinates[0]], ["B", t("track.finish"), coordinates.at(-1)]].map(([letter, title, at]) => {
         const element = pinElement(letter);
         element.classList.add("endpoint");
