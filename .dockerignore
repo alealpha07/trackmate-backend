@@ -14,3 +14,9 @@ test
 coverage
 vitest.config.ts
 playwright.config.ts
+.git
+benchmark
+seed-data
+tmp
+test-results
+playwright-report

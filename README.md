@@ -100,7 +100,8 @@ cp example.docker-compose.yml docker-compose.yml   # then fill in the values
 docker compose up --build
 ```
 
-The database, uploads and map caches are kept in the folders mounted by the compose file.
+The database, uploads and map caches are kept in the folders mounted by the compose file. The image is built in two stages: the
+final one, on `node:24-slim`, holds only the compiled server, the production packages and the files it serves.
 
 ## Credits and data licences
 
