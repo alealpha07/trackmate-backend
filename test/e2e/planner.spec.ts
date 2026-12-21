@@ -112,6 +112,14 @@ test("on foot: the night toggle instead of the bike filters, on after sunset at 
     expect(await planAndWait(page)).not.toHaveProperty("night");
 });
 
+test("the last vehicle is kept across reloads", async ({ page }) => {
+    await page.locator("#vehicle").selectOption("foot");
+    await page.reload();
+    await expect(page.locator("#vehicle")).toHaveValue("foot");
+    await expect(page.locator("input[name=night]")).toBeAttached();
+    await expect(page.locator("input[name=cyclewaysOnly]")).toBeHidden();
+});
+
 test("on foot in daylight the night toggle stays off", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-12-21T11:00:00Z"));
     await page.locator("#vehicle").selectOption("foot");

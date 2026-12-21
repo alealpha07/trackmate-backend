@@ -1,4 +1,4 @@
-import { api, apiStream, applyTranslations, flash, LANGUAGE, t } from "/web/lib/common.js";
+import { api, apiStream, applyTranslations, flash, LANGUAGE, store, stored, t } from "/web/lib/common.js";
 import { ICONS } from "/web/lib/icons.js";
 import { boundsOf, createMap, cssVar, lineCoordinates, maplibregl, pinElement } from "/web/lib/map.js";
 import { isDark } from "/web/lib/sun.js";
@@ -67,6 +67,7 @@ showPlanner();
 new ResizeObserver(() => document.documentElement.style.setProperty("--panel-height", `${panel.offsetHeight}px`)).observe(panel);
 
 // #region state
+const VEHICLE_KEY = "trackmate.planVehicle";
 const rows = [];
 // night follows the sun at the start until the user sets it
 let nightTouched = false;
@@ -607,6 +608,8 @@ async function loadVehicles() {
     const select = document.getElementById("vehicle");
     const vehicles = (await api("GET", "/vehicle")).filter((vehicle) => vehicle.plannable);
     select.replaceChildren(...vehicles.map((vehicle) => new Option(t(`vehicle.${vehicle.id}`), vehicle.id)));
+    const last = stored(VEHICLE_KEY);
+    if (vehicles.some((vehicle) => vehicle.id === last)) select.value = last;
     updateFilterGroups();
 }
 
@@ -614,6 +617,7 @@ planButton.addEventListener("click", plan);
 // before routeChanged, which presets night
 document.querySelector("input[name=night]").addEventListener("change", () => (nightTouched = true));
 document.querySelectorAll("input[name=policy], #vehicle").forEach((el) => el.addEventListener("change", updateFilterGroups));
+document.getElementById("vehicle").addEventListener("change", (event) => store(VEHICLE_KEY, event.target.value));
 document.querySelectorAll("input[name=policy], .filters input, #vehicle").forEach((el) => el.addEventListener("change", routeChanged));
 document.querySelector("input[name=maxDetour]").addEventListener("input", showMaxDetour);
 updateFilterGroups();

@@ -11,7 +11,7 @@ export const THEMES = ["system", "light", "dark"];
 // read before paint by theme-init.js
 const THEME_KEY = "trackmate.theme";
 
-function stored(key) {
+export function stored(key) {
     try {
         return localStorage.getItem(key);
     } catch {
@@ -19,7 +19,7 @@ function stored(key) {
     }
 }
 
-function store(key, value) {
+export function store(key, value) {
     try {
         if (value) localStorage.setItem(key, value);
         else localStorage.removeItem(key);
