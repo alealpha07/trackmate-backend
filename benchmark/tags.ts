@@ -1,4 +1,4 @@
-import { hasEmbeddedRails, PATH_HIGHWAYS } from "../src/routing/graph/osmTags.js";
+import { bicycleAllowed, footAllowed, hasEmbeddedRails, PATH_HIGHWAYS } from "../src/routing/graph/osmTags.js";
 import { haversineMeters } from "../src/routing/haversine.js";
 import { BBox, OverpassElement, OverpassNode, Tags } from "../src/routing/types.js";
 import { MAJOR_HIGHWAYS, TAG_CHECKS, TagCheckId } from "./config.js";
@@ -13,6 +13,8 @@ export interface TagStats {
 }
 
 const FOOT_HIGHWAYS = ["footway", "path", "pedestrian"];
+const STREETS = ["residential", "unclassified", ...MAJOR_HIGHWAYS];
+const isShared = (t: Tags) => (t.highway === "cycleway" ? footAllowed(t) : FOOT_HIGHWAYS.includes(t.highway) && bicycleAllowed(t));
 
 // which ways a check applies to, and whether the tag is there
 const CHECKS: Record<TagCheckId, { applies: (tags: Tags) => boolean; tagged: (tags: Tags) => boolean }> = {
@@ -27,6 +29,10 @@ const CHECKS: Record<TagCheckId, { applies: (tags: Tags) => boolean; tagged: (ta
         applies: (t) => PATH_HIGHWAYS.includes(t.highway),
         tagged: (t) => t.surface !== undefined || t.tracktype !== undefined,
     },
+    sidewalk: { applies: (t) => STREETS.includes(t.highway), tagged: (t) => Object.keys(t).some((k) => k.startsWith("sidewalk")) },
+    lit: { applies: (t) => t.highway !== undefined, tagged: (t) => t.lit !== undefined },
+    foot: { applies: (t) => t.highway === "cycleway" || t.highway === "path", tagged: (t) => t.foot !== undefined },
+    segregated: { applies: isShared, tagged: (t) => t.segregated !== undefined },
 };
 
 // a way belongs to the box its middle node is in

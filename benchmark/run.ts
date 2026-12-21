@@ -1,10 +1,11 @@
+import "./env.js";
 import path from "path";
-import { CACHE_DIR, OVERPASS_ENDPOINTS, VALHALLA_URL } from "./config.js";
+import { CACHE_DIR } from "./config.js";
 
-const STAGES = ["data", "valhalla", "routes", "filters", "analyze", "figures"] as const;
+const STAGES = ["data", "valhalla", "routes", "filters", "foot", "analyze", "figures"] as const;
 type Stage = (typeof STAGES)[number];
 
-// the routing modules read these when they load, and .env is never read for them
+// the benchmark keeps its own tile and height caches, the servers come from .env
 Object.assign(process.env, {
     OSM_CACHE_DIR: path.join(CACHE_DIR, "osm"),
     DEM_CACHE_DIR: path.join(CACHE_DIR, "dem"),
@@ -13,8 +14,6 @@ Object.assign(process.env, {
     DEM_CACHE_TTL_DAYS: "36500",
     OSM_CACHE_MAX_MB: "1000000",
     DEM_CACHE_MAX_MB: "1000000",
-    OVERPASS_ENDPOINT: OVERPASS_ENDPOINTS.join(","),
-    VALHALLA_URL,
 });
 
 const only = process.argv.indexOf("--only");
@@ -30,6 +29,7 @@ const run: Record<Stage, () => Promise<void>> = {
     valhalla: async () => (await import("./valhalla.js")).runValhalla(),
     routes: async () => (await import("./routes.js")).runRoutes(),
     filters: async () => (await import("./filters.js")).runFilters(),
+    foot: async () => (await import("./foot.js")).runFoot(),
     analyze: async () => (await import("./analyze.js")).runAnalyze(),
     figures: async () => (await import("./figures.js")).runFigures(),
 };

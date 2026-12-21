@@ -1,15 +1,10 @@
-import fs from "fs";
 import path from "path";
-import dotenv from "dotenv";
-import type { BBox, RouteFilters, RouteType } from "../src/routing/types.js";
+import type { BBox, FootRouteType, RouteFilters, RouteType } from "../src/routing/types.js";
 
 export const BENCHMARK_DIR = import.meta.dirname;
 export const CACHE_DIR = path.join(BENCHMARK_DIR, "cache");
 export const OUT_DIR = path.join(BENCHMARK_DIR, "out");
 
-// tried in turn on errors, the main server is often at capacity
-export const OVERPASS_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
-export const VALHALLA_URL = "https://valhalla1.openstreetmap.de";
 export const STADIA_STYLE = "outdoors";
 
 export const SEED = 42;
@@ -37,9 +32,7 @@ function argument(name: string): string | undefined {
 
 // --lang wins over BENCHMARK_LANGUAGE in the environment or .env
 function language(): Language {
-    const env = path.join(BENCHMARK_DIR, "..", ".env");
-    const fromFile = fs.existsSync(env) ? dotenv.parse(fs.readFileSync(env)).BENCHMARK_LANGUAGE : undefined;
-    const chosen = argument("--lang") ?? process.env.BENCHMARK_LANGUAGE ?? fromFile ?? "en";
+    const chosen = argument("--lang") ?? process.env.BENCHMARK_LANGUAGE ?? "en";
     if (!LANGUAGES.includes(chosen as Language)) throw new Error(`Unknown language ${chosen}, use ${LANGUAGES.join(", ")}`);
     return chosen as Language;
 }
@@ -152,10 +145,32 @@ export type HazardId = "tram" | "crossings" | "downhill" | "construction" | "lts
 
 export const HAZARDS: HazardId[] = ["tram", "crossings", "downhill", "construction", "lts4", "parked", "unpaved"];
 
-// tags the risk model falls back on a default without
-export type TagCheckId = "parking" | "maxspeed" | "sidepath" | "designated" | "surface";
+// tags the risk model falls back on a default without, the last four for pedestrians
+export type TagCheckId = "parking" | "maxspeed" | "sidepath" | "designated" | "surface" | "sidewalk" | "lit" | "foot" | "segregated";
 
-export const TAG_CHECKS: TagCheckId[] = ["parking", "maxspeed", "sidepath", "designated", "surface"];
+export const TAG_CHECKS: TagCheckId[] = ["parking", "maxspeed", "sidepath", "designated", "surface", "sidewalk", "lit", "foot", "segregated"];
+
+// the same pairs on foot, against Valhalla's pedestrian costing; no detour cap, as for bicycle Safest
+export type FootVariantId = "shortest" | "safest" | "safest_night" | "valhalla";
+
+export interface FootPlannerVariant {
+    id: Exclude<FootVariantId, "valhalla">;
+    policy: "safest" | "shortest";
+    night: boolean;
+}
+
+export const FOOT_PLANNER_VARIANTS: FootPlannerVariant[] = [
+    { id: "shortest", policy: "shortest", night: false },
+    { id: "safest", policy: "safest", night: false },
+    { id: "safest_night", policy: "safest", night: true },
+];
+
+export const FOOT_VARIANTS: FootVariantId[] = ["shortest", "safest", "safest_night", "valhalla"];
+
+export const FOOT_ROUTE_TYPES: FootRouteType[] = [
+    "car_free", "shared_segregated", "shared_mixed", "separate_sidewalk", "living_street", "road_sidewalk", "crossing",
+    "road_no_sidewalk",
+];
 
 // warm shades for Italy, cool shades for Germany
 export const CITY_COLORS: Record<string, string> = {

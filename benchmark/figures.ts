@@ -2,7 +2,6 @@ import fs from "fs";
 import http from "http";
 import { AddressInfo } from "net";
 import path from "path";
-import dotenv from "dotenv";
 import { chromium, Page } from "@playwright/test";
 import {
     BENCHMARK_DIR, CITIES, CITY_COLORS, DETOUR_BANDS, FILTER_COLORS, FILTER_CONFIGS, GROUP_COLORS, GROUPS, HAZARDS, LANGUAGE,
@@ -403,8 +402,7 @@ async function drawChart(page: Page, base: string, chart: ReturnType<typeof char
 }
 
 function stadiaKey(): string {
-    const env = path.join(ROOT, ".env");
-    const key = process.env.STADIA_API_KEY || (fs.existsSync(env) ? dotenv.parse(fs.readFileSync(env)).STADIA_API_KEY : "");
+    const key = process.env.STADIA_API_KEY;
     if (!key) throw new Error("STADIA_API_KEY is not set in .env, the maps need it");
     return key;
 }

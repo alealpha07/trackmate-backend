@@ -54,8 +54,10 @@ export function scoreEdges(network: Network, edges: GraphEdge[], weight: (edge: 
         score.risk += meters * edge.risk;
         if (edge.bikeway) score.bikeway += meters;
         score.lts[edge.lts - 1] += meters;
-        score.types[edge.routeType] = (score.types[edge.routeType] ?? 0) + meters;
-        score.groups[GROUP_OF[edge.routeType]] += meters;
+        // a bicycle network, so bicycle road types only
+        const type = edge.routeType as RouteType;
+        score.types[type] = (score.types[type] ?? 0) + meters;
+        score.groups[GROUP_OF[type]] += meters;
 
         const h = score.hazards;
         if (hasEmbeddedRails(tags)) h.tram += meters;

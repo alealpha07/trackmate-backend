@@ -1,10 +1,12 @@
 import fs from "fs";
 import {
-    CITIES, City, DETOUR_BANDS, FILTER_CONFIGS, FilterConfigId, GROUPS, GroupId, HAZARDS, HazardId, MAX_DETOUR_METERS,
-    MAX_DETOUR_RATIO, MIN_COVERAGE, PLANNER_VARIANTS, ROUTE_TYPES, TAG_CHECKS, VARIANTS, VariantId,
+    CITIES, City, DETOUR_BANDS, FILTER_CONFIGS, FilterConfigId, FOOT_ROUTE_TYPES, FOOT_VARIANTS, FootVariantId, GROUPS,
+    GroupId, HAZARDS, HazardId, MAX_DETOUR_METERS, MAX_DETOUR_RATIO, MIN_COVERAGE, PLANNER_VARIANTS, ROUTE_TYPES, TAG_CHECKS,
+    VARIANTS, VariantId,
 } from "./config.js";
 import { SNAPSHOT_FILE, Snapshot } from "./data.js";
 import { FilterRun, PairFilterRuns } from "./filters.js";
+import { addFootScore, emptyFootScore, FootPairResult, FootScore } from "./foot.js";
 import { outPath, readJson, writeJson, writeText } from "./io.js";
 import { CityRoutes, PairResult, VariantResult } from "./routes.js";
 import { Score } from "./score.js";
@@ -73,6 +75,42 @@ export interface FilterStats {
     bikewayShare: number;
 }
 
+export interface FootRow {
+    city: string;
+    pair: number;
+    variant: FootVariantId;
+    ok: boolean;
+    // valhalla matched well enough to compare its risk
+    valid: boolean;
+    distance: number;
+    risk: number;
+    nightRisk: number;
+    detour: number;
+    // day risk against shortest; for safest_night the night risk against shortest's
+    reduction: number;
+    reductionVsValhalla: number | null;
+    unlitShare: number;
+    coverage: number | null;
+}
+
+export interface FootStats {
+    n: number;
+    reduction: number | null;
+    // night risk against shortest's night risk
+    nightReduction: number | null;
+    reductionVsValhalla: number | null;
+    detour: number | null;
+    unlitShare: number;
+    // length shares of the route types
+    types: Partial<Record<string, number>>;
+}
+
+export interface FootMetrics {
+    rows: FootRow[];
+    cities: Record<string, Record<FootVariantId, FootStats>>;
+    all: Record<FootVariantId, FootStats>;
+}
+
 export interface Metrics {
     rows: Row[];
     cities: Record<string, Record<VariantId, VariantStats>>;
@@ -85,6 +123,7 @@ export interface Metrics {
     // per city id and "all"
     filters: Record<string, Record<FilterConfigId, FilterStats>>;
     tags: Record<string, TagStats>;
+    foot: FootMetrics | null;
 }
 
 export function quantile(values: number[], q: number): number {
@@ -225,6 +264,56 @@ function filterStats(cityIds: string[], routes: Record<string, CityRoutes>, runs
     })) as Record<FilterConfigId, FilterStats>;
 }
 
+function footRowsFor(city: City, result: FootPairResult): FootRow[] {
+    const v = result.variants;
+    const shortest = v.shortest!;
+    const valhalla = v.valhalla;
+    const valhallaValid = !!valhalla?.ok && (valhalla.coverage ?? 0) >= MIN_COVERAGE;
+    return FOOT_VARIANTS.map((id): FootRow => {
+        const r = v[id] ?? { ok: false };
+        const night = id === "safest_night";
+        const ok = r.ok && shortest.ok;
+        const own = night ? r.nightRisk! : r.risk!;
+        const base = night ? shortest.nightRisk! : shortest.risk!;
+        const other = night ? valhalla?.nightRisk : valhalla?.risk;
+        return {
+            city: city.id,
+            pair: result.pair.id,
+            variant: id,
+            ok: r.ok,
+            valid: ok && (id !== "valhalla" || valhallaValid),
+            distance: r.distance ?? 0,
+            risk: r.risk ?? 0,
+            nightRisk: r.nightRisk ?? 0,
+            detour: ok ? r.distance! / shortest.distance! - 1 : 0,
+            reduction: ok ? 1 - own / base : 0,
+            reductionVsValhalla: r.ok && valhallaValid && id !== "valhalla" ? 1 - own / other! : null,
+            unlitShare: r.score && r.score.distance > 0 ? r.score.unlit / r.score.distance : 0,
+            coverage: r.coverage ?? null,
+        };
+    });
+}
+
+function footStatsFor(cityIds: string[], rows: FootRow[], results: Record<string, FootPairResult[]>): Record<FootVariantId, FootStats> {
+    return Object.fromEntries(FOOT_VARIANTS.map((id) => {
+        const own = rows.filter((r) => cityIds.includes(r.city) && r.variant === id && r.valid);
+        const compared = id === "shortest" ? [] : own;
+        const total = own.reduce((score, r) => addFootScore(score,
+            results[r.city].find((p) => p.pair.id === r.pair)!.variants[id]!.score!), emptyFootScore() as FootScore);
+        const shortestNight = (r: FootRow) => rows.find((x) => x.city === r.city && x.pair === r.pair && x.variant === "shortest")!.nightRisk;
+        const vsValhalla = own.map((r) => r.reductionVsValhalla).filter((x): x is number => x !== null);
+        return [id, {
+            n: own.length,
+            reduction: compared.length > 0 ? median(compared.map((r) => r.reduction)) : null,
+            nightReduction: compared.length > 0 ? median(compared.map((r) => 1 - r.nightRisk / shortestNight(r))) : null,
+            reductionVsValhalla: vsValhalla.length > 0 ? median(vsValhalla) : null,
+            detour: compared.length > 0 ? median(compared.map((r) => r.detour)) : null,
+            unlitShare: total.distance > 0 ? total.unlit / total.distance : 0,
+            types: Object.fromEntries(FOOT_ROUTE_TYPES.map((t) => [t, total.distance > 0 ? (total.types[t] ?? 0) / total.distance : 0])),
+        } satisfies FootStats];
+    })) as Record<FootVariantId, FootStats>;
+}
+
 const pct = (x: number | null | undefined, digits = 1) => (x === null || x === undefined ? "--" : num(100 * x, digits));
 const ms = (x: number | null) => (x === null ? "--" : x < 100 ? num(x, 1) : num(x, 0));
 
@@ -305,6 +394,11 @@ export async function runAnalyze() {
     const runs = Object.fromEntries(CITIES.map((c) => [c.id, readJson<PairFilterRuns[]>(outPath("filters", `${c.id}.json`))]));
     const snapshot = fs.existsSync(SNAPSHOT_FILE) ? readJson<Snapshot>(SNAPSHOT_FILE) : null;
     const valhallaStatus = fs.existsSync(VALHALLA_STATUS_FILE) ? readJson<any>(VALHALLA_STATUS_FILE) : null;
+    // the foot stage is optional
+    const footRan = CITIES.every((c) => fs.existsSync(outPath("foot", `${c.id}.json`)));
+    const footResults = footRan
+        ? Object.fromEntries(CITIES.map((c) => [c.id, readJson<FootPairResult[]>(outPath("foot", `${c.id}.json`))]))
+        : null;
 
     const rows = CITIES.flatMap((city) => routes[city.id].pairs.flatMap((p) => rowsFor(city, p)));
     const cities = Object.fromEntries(CITIES.map((c) => [c.id, statsFor([c.id], rows, routes)]));
@@ -321,7 +415,16 @@ export async function runAnalyze() {
             all: filterStats(CITIES.map((c) => c.id), routes, runs),
         },
         tags,
+        foot: null,
     };
+    if (footResults) {
+        const footRows = CITIES.flatMap((city) => footResults[city.id].flatMap((p) => footRowsFor(city, p)));
+        metrics.foot = {
+            rows: footRows,
+            cities: Object.fromEntries(CITIES.map((c) => [c.id, footStatsFor([c.id], footRows, footResults)])),
+            all: footStatsFor(CITIES.map((c) => c.id), footRows, footResults),
+        };
+    }
     writeJson(outPath("metrics.json"), metrics);
 
     // routes as geojson, for a gis or the maps
@@ -336,7 +439,19 @@ export async function runAnalyze() {
             }];
         }));
         writeJson(outPath("geojson", `${city.id}.geojson`), { type: "FeatureCollection", features });
+        if (!footResults) continue;
+        const footFeatures = footResults[city.id].flatMap((p) => FOOT_VARIANTS.flatMap((id) => {
+            const r = p.variants[id];
+            if (!r?.ok || !r.geometry) return [];
+            return [{
+                type: "Feature",
+                properties: { pair: p.pair.id, variant: id, distance: Math.round(r.distance!), risk: Math.round(r.risk!), coverage: r.coverage ?? null },
+                geometry: { type: "LineString", coordinates: r.geometry },
+            }];
+        }));
+        writeJson(outPath("geojson", `${city.id}-foot.geojson`), { type: "FeatureCollection", features: footFeatures });
     }
+    if (metrics.foot) writeText(outPath("foot_pairs.csv"), csv(metrics.foot.rows as unknown as Record<string, unknown>[]));
 
     writeText(outPath("pairs.csv"), csv(rows.map(({ groups, hazards, ...rest }) => ({
         ...rest,
@@ -432,6 +547,39 @@ export async function runAnalyze() {
             }),
         },
     ];
+    if (metrics.foot) {
+        const F = S.footVariants;
+        const foot = metrics.foot;
+        const footCityRows = (cell: (s: Record<FootVariantId, FootStats>) => string[]) => [
+            ...CITIES.map((c) => [S.cities[c.id], ...cell(foot.cities[c.id])]),
+            null,
+            [S.allCities, ...cell(foot.all)],
+        ];
+        tables.push(
+            {
+                file: "tab_foot_risk",
+                caption: T.footRiskCaption,
+                groups: [{ label: "", span: 2 }, { label: T.day, span: 3 }, { label: T.night, span: 2 }],
+                header: [T.city, "$n$", F.safest, F.valhalla, `${F.safest} vs ${F.valhalla}`, F.safest, F.safest_night],
+                rows: footCityRows((s) => [String(s.valhalla.n), pct(s.safest.reduction), pct(s.valhalla.reduction),
+                    pct(s.safest.reductionVsValhalla), pct(s.safest.nightReduction), pct(s.safest_night.reduction)]),
+            },
+            {
+                file: "tab_foot_detour",
+                caption: T.footDetourCaption,
+                groups: [{ label: "", span: 1 }, { label: T.detourGroup, span: 3 }, { label: T.unlitGroup, span: 4 }],
+                header: [T.city, F.safest, F.safest_night, F.valhalla, ...FOOT_VARIANTS.map((id) => F[id])],
+                rows: footCityRows((s) => [pct(s.safest.detour), pct(s.safest_night.detour), pct(s.valhalla.detour),
+                    ...FOOT_VARIANTS.map((id) => pct(s[id].unlitShare))]),
+            },
+            {
+                file: "tab_foot_types",
+                caption: T.footTypesCaption,
+                header: [T.roadType, ...FOOT_VARIANTS.map((id) => F[id])],
+                rows: FOOT_ROUTE_TYPES.map((t) => [S.footRouteTypes[t], ...FOOT_VARIANTS.map((id) => pct(foot.all[id].types[t]))]),
+            },
+        );
+    }
     fs.rmSync(outPath("tables"), { recursive: true, force: true });
     for (const t of tables) writeText(outPath("tables", `${t.file}.tex`), latexTable(t));
 
@@ -450,5 +598,22 @@ export async function runAnalyze() {
         `edges not matching the planner's totals: ${inconsistent.length}, safest riskier than shortest: ${riskier.length}`,
         `valhalla matched: median ${pct(coverages.length ? median(coverages) : null)}%, min ${pct(coverages.length ? Math.min(...coverages) : null)}%, `
             + `${lowCoverage.length} below ${pct(MIN_COVERAGE, 0)}% left out of the risk comparisons`,
+    ].join("\n"));
+    if (!metrics.foot) {
+        console.log("foot: no results, run the foot stage for the pedestrian tables");
+        return;
+    }
+    const footRows = metrics.foot.rows;
+    const footMismatch = footRows.filter((r) => r.variant !== "valhalla" && r.ok
+        && footResults![r.city].find((p) => p.pair.id === r.pair)!.variants[r.variant]!.consistent === false);
+    const footFailed = footRows.filter((r) => !r.ok);
+    const footLow = footRows.filter((r) => r.variant === "valhalla" && r.ok && !r.valid);
+    const a = metrics.foot.all;
+    console.log([
+        `foot: failed routes: ${footFailed.map((r) => `${r.city} ${r.pair} ${r.variant}`).join(", ") || "none"}, `
+            + `edges not matching the planner's totals: ${footMismatch.length}, valhalla below ${pct(MIN_COVERAGE, 0)}% matched: ${footLow.length}`,
+        `foot, all cities, median: safest ${pct(a.safest.reduction)}% less risk for ${pct(a.safest.detour)}% more length, `
+            + `${pct(a.safest.reductionVsValhalla)}% less than valhalla; at night ${pct(a.safest_night.reduction)}% less risk, `
+            + `unlit ${pct(a.shortest.unlitShare)}% (shortest) -> ${pct(a.safest_night.unlitShare)}% (safest at night)`,
     ].join("\n"));
 }

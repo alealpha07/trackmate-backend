@@ -7,7 +7,7 @@ import { markSnappable } from "../src/routing/graph/snap.js";
 import { haversineMeters } from "../src/routing/haversine.js";
 import { decodePolyline6 } from "../src/routing/instructions/polyline.js";
 import { buildAdjacency } from "../src/routing/search/dijkstra.js";
-import { BBox, GraphEdge, LatLng, OverpassElement, OverpassWay, RoutingGraph } from "../src/routing/types.js";
+import { BBox, GraphEdge, LatLng, OverpassElement, OverpassWay, Profile, RoutingGraph } from "../src/routing/types.js";
 import { MATCH_TOLERANCE_METERS } from "./config.js";
 
 export interface Network {
@@ -22,11 +22,15 @@ export interface Network {
 const never = new AbortController().signal;
 
 // same steps as planRoute, so the edges are the planner's own
-export async function loadNetwork(box: BBox, onProgress?: (done: number, total: number) => void): Promise<Network> {
+export async function loadNetwork(
+    box: BBox,
+    onProgress?: (done: number, total: number) => void,
+    profile: Profile = "bicycle",
+): Promise<Network> {
     const [tiles] = await loadTiles([box], never, onProgress);
     const elements = tiles.elements();
     const elevation = await loadElevation(elevationExtent(elements, box), never);
-    const graph = buildGraph(elements, box, elevation);
+    const graph = buildGraph(elements, box, elevation, profile);
     const adjacency = buildAdjacency(graph);
     markSnappable(graph, adjacency);
 

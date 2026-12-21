@@ -1,11 +1,13 @@
-import type { RouteType } from "../src/routing/types.js";
-import { FilterConfigId, GroupId, HazardId, LANGUAGE, Language, TagCheckId, VariantId } from "./config.js";
+import type { FootRouteType, RouteType } from "../src/routing/types.js";
+import { FilterConfigId, FootVariantId, GroupId, HazardId, LANGUAGE, Language, TagCheckId, VariantId } from "./config.js";
 
 export interface Strings {
     decimal: string;
     cities: Record<string, string>;
     allCities: string;
     variants: Record<VariantId, string>;
+    footVariants: Record<FootVariantId, string>;
+    footRouteTypes: Record<FootRouteType, string>;
     filterConfigs: Record<FilterConfigId, string>;
     groups: Record<GroupId, string>;
     routeTypes: Record<RouteType, string>;
@@ -64,6 +66,12 @@ export interface Strings {
         lts4: string;
         bikeway: string;
         filtersCaption: string;
+        day: string;
+        night: string;
+        unlitGroup: string;
+        footRiskCaption: string;
+        footDetourCaption: string;
+        footTypesCaption: string;
     };
 }
 
@@ -72,6 +80,17 @@ const it: Strings = {
     cities: { milan: "Milano", parma: "Parma", turin: "Torino", berlin: "Berlino", munich: "Monaco", frankfurt: "Francoforte" },
     allCities: "Tutte",
     variants: { shortest: "Shortest", safest: "Safest", safest_filters: "Safest + filtri", valhalla: "Valhalla" },
+    footVariants: { shortest: "Shortest", safest: "Safest", safest_night: "Safest di notte", valhalla: "Valhalla" },
+    footRouteTypes: {
+        car_free: "Senza auto (zona pedonale, sentiero)",
+        shared_segregated: "Condiviso con bici, separato",
+        shared_mixed: "Condiviso con bici, promiscuo",
+        separate_sidewalk: "Marciapiede mappato a parte",
+        living_street: "Zona residenziale",
+        road_sidewalk: "Strada con marciapiede",
+        crossing: "Attraversamento",
+        road_no_sidewalk: "Strada senza marciapiede",
+    },
     filterConfigs: {
         safest: "Safest",
         cap: "Safest, deviazione max 25%",
@@ -117,6 +136,10 @@ const it: Strings = {
         sidepath: "Indicazione della posizione delle piste ciclabili",
         designated: "Indicazione dell'uso ciclabile dei percorsi pedonali",
         surface: "Indicazione del fondo dei percorsi",
+        sidewalk: "Indicazione del marciapiede (strade)",
+        lit: "Indicazione dell'illuminazione",
+        foot: "Indicazione dell'accesso pedonale (ciclabili e sentieri)",
+        segregated: "Indicazione della separazione (percorsi condivisi)",
     },
     roles: { best: "caso migliore", median: "caso mediano", worst: "caso peggiore" },
     chart: {
@@ -171,6 +194,12 @@ const it: Strings = {
         lts4: "LTS 4 (%)",
         bikeway: "Ciclabile (%)",
         filtersCaption: "Safest con una sola impostazione di Safest + filtri alla volta, su tutte le città: riduzione mediana del rischio e deviazione mediana rispetto a Shortest, percorsi più rischiosi di Shortest e quote della lunghezza su LTS 4 e su infrastruttura ciclabile. Le righe con un filtro includono il limite di deviazione del 25\\%.",
+        day: "Giorno",
+        night: "Notte",
+        unlitGroup: "Non illuminato (%)",
+        footRiskCaption: "A piedi: riduzione mediana del rischio rispetto a Shortest (\\%). Di giorno con il rischio diurno; di notte con le vie non illuminate pesate $\\times$1,92, per Safest pianificato di giorno e per Safest di notte. $n$: coppie con un percorso pedonale di Valhalla confrontabile.",
+        footDetourCaption: "A piedi: deviazione mediana rispetto a Shortest (\\%) e quota della lunghezza su vie non illuminate (\\%).",
+        footTypesCaption: "A piedi: composizione dei percorsi per tipo di via del modello di rischio pedonale, tutte le città (\\% della lunghezza).",
     },
 };
 
@@ -179,6 +208,17 @@ const en: Strings = {
     cities: { milan: "Milan", parma: "Parma", turin: "Turin", berlin: "Berlin", munich: "Munich", frankfurt: "Frankfurt" },
     allCities: "All",
     variants: { shortest: "Shortest", safest: "Safest", safest_filters: "Safest + filters", valhalla: "Valhalla" },
+    footVariants: { shortest: "Shortest", safest: "Safest", safest_night: "Safest at night", valhalla: "Valhalla" },
+    footRouteTypes: {
+        car_free: "Car-free (pedestrian zone, footpath)",
+        shared_segregated: "Shared with bikes, segregated",
+        shared_mixed: "Shared with bikes, mixed",
+        separate_sidewalk: "Sidewalk mapped on its own",
+        living_street: "Living street",
+        road_sidewalk: "Road with sidewalk",
+        crossing: "Crossing",
+        road_no_sidewalk: "Road without sidewalk",
+    },
     filterConfigs: {
         safest: "Safest",
         cap: "Safest, detour up to 25%",
@@ -224,6 +264,10 @@ const en: Strings = {
         sidepath: "Position information of cycleways",
         designated: "Bike use information of footways",
         surface: "Surface information of paths",
+        sidewalk: "Sidewalk mapped (streets)",
+        lit: "Lighting mapped",
+        foot: "Foot access mapped (cycleways and paths)",
+        segregated: "Segregation mapped (shared paths)",
     },
     roles: { best: "best case", median: "median case", worst: "worst case" },
     chart: {
@@ -278,6 +322,12 @@ const en: Strings = {
         lts4: "LTS 4 (%)",
         bikeway: "Bikeway (%)",
         filtersCaption: "Safest with one setting of Safest + filters at a time, all cities: median risk reduction and median detour against Shortest, routes riskier than Shortest, and shares of length on LTS 4 and on bike infrastructure. The rows with a filter include the 25\\% detour limit.",
+        day: "Day",
+        night: "Night",
+        unlitGroup: "Unlit (%)",
+        footRiskCaption: "On foot: median risk reduction against Shortest (\\%). By day with the daytime risk; at night with unlit ways weighed $\\times$1.92, for Safest planned by day and for Safest at night. $n$: pairs with a comparable Valhalla pedestrian route.",
+        footDetourCaption: "On foot: median detour against Shortest (\\%) and share of the length on unlit ways (\\%).",
+        footTypesCaption: "On foot: route composition by way type of the pedestrian risk model, all cities (\\% of the length).",
     },
 };
 
@@ -286,6 +336,17 @@ const de: Strings = {
     cities: { milan: "Mailand", parma: "Parma", turin: "Turin", berlin: "Berlin", munich: "München", frankfurt: "Frankfurt" },
     allCities: "Alle",
     variants: { shortest: "Shortest", safest: "Safest", safest_filters: "Safest + Filter", valhalla: "Valhalla" },
+    footVariants: { shortest: "Shortest", safest: "Safest", safest_night: "Safest nachts", valhalla: "Valhalla" },
+    footRouteTypes: {
+        car_free: "Autofrei (Fußgängerzone, Fußweg)",
+        shared_segregated: "Mit Rädern geteilt, getrennt",
+        shared_mixed: "Mit Rädern geteilt, gemischt",
+        separate_sidewalk: "Eigenständig erfasster Gehweg",
+        living_street: "Verkehrsberuhigter Bereich",
+        road_sidewalk: "Straße mit Gehweg",
+        crossing: "Überweg",
+        road_no_sidewalk: "Straße ohne Gehweg",
+    },
     filterConfigs: {
         safest: "Safest",
         cap: "Safest, Umweg bis 25%",
@@ -331,6 +392,10 @@ const de: Strings = {
         sidepath: "Angabe zur Lage der Radwege",
         designated: "Angabe zur Radnutzung der Fußwege",
         surface: "Angabe zum Belag der Wege",
+        sidewalk: "Gehweg erfasst (Straßen)",
+        lit: "Beleuchtung erfasst",
+        foot: "Fußgängerzugang erfasst (Radwege und Pfade)",
+        segregated: "Trennung erfasst (gemeinsame Wege)",
     },
     roles: { best: "bester Fall", median: "mittlerer Fall", worst: "schlechtester Fall" },
     chart: {
@@ -385,6 +450,12 @@ const de: Strings = {
         lts4: "LTS 4 (%)",
         bikeway: "Radinfrastruktur (%)",
         filtersCaption: "Safest mit jeweils einer Einstellung von Safest + Filter, alle Städte: mediane Risikominderung und medianer Umweg gegenüber Shortest, Routen riskanter als Shortest und Anteile der Länge auf LTS 4 und auf Radinfrastruktur. Die Zeilen mit einem Filter enthalten die Umweggrenze von 25\\%.",
+        day: "Tag",
+        night: "Nacht",
+        unlitGroup: "Unbeleuchtet (%)",
+        footRiskCaption: "Zu Fuß: mediane Risikominderung gegenüber Shortest (\\%). Tagsüber mit dem Tagesrisiko; nachts mit unbeleuchteten Wegen $\\times$1,92 gewichtet, für tagsüber geplantes Safest und für Safest nachts. $n$: Paare mit einer vergleichbaren Fußgängerroute von Valhalla.",
+        footDetourCaption: "Zu Fuß: medianer Umweg gegenüber Shortest (\\%) und Anteil der Länge auf unbeleuchteten Wegen (\\%).",
+        footTypesCaption: "Zu Fuß: Zusammensetzung der Routen nach Wegtyp des Fußgängermodells, alle Städte (\\% der Länge).",
     },
 };
 

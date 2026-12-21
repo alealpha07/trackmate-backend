@@ -1,11 +1,11 @@
 import fs from "fs";
 import path from "path";
-import { CONTACT_EMAIL, OSM_CACHE_DIR } from "../src/routing/config.js";
+import { CONTACT_EMAIL, OSM_CACHE_DIR, OVERPASS_ENDPOINTS } from "../src/routing/config.js";
 import { planningBBox } from "../src/routing/data/bbox.js";
 import { haversineMeters } from "../src/routing/haversine.js";
 import { BBox, GraphEdge } from "../src/routing/types.js";
 import {
-    CACHE_DIR, CITIES, MAX_PAIR_METERS, MIN_PAIR_METERS, OVERPASS_ENDPOINTS, PAIRS_PER_CITY, SEED,
+    CACHE_DIR, CITIES, MAX_PAIR_METERS, MIN_PAIR_METERS, PAIRS_PER_CITY, SEED,
 } from "./config.js";
 import { loadNetwork } from "./graph.js";
 import { Pair, outPath, readJson, writeJson } from "./io.js";
@@ -42,7 +42,7 @@ async function osmBase(): Promise<string | null> {
     for (const endpoint of [...OVERPASS_ENDPOINTS, ...OVERPASS_ENDPOINTS]) {
         try {
             const res = await fetch(endpoint.replace(/interpreter$/, "timestamp"), {
-                headers: { "User-Agent": `trackmate-benchmark/1.0 (routing comparison for a thesis, ${CONTACT_EMAIL})` },
+                headers: { "User-Agent": `trackmate-benchmark/1.0 (routing comparison; ${CONTACT_EMAIL})` },
                 signal: AbortSignal.timeout(90_000),
             });
             const text = (await res.text()).trim();
