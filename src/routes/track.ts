@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import { User, Vehicle } from "../generated/prisma/client.js";
-import { sanitizeParams, prisma, isAuthenticated, parseId, sendInvalidId, canSeeRoute } from "../utils.js";
+import { sanitizeParams, prisma, isAuthenticated, parseId, sendInvalidId, canSeeRoute, isPosted, visibleTravels } from "../utils.js";
 import { removeFiles, removeTrackFiles, trackFile, travelFile } from "../files.js";
 import { fileLimit, instructionsLimit } from "../limits.js";
 import { parseVehicle, vehicleClass, vehicleCosting, vehicleId } from "../vehicles.js";
@@ -336,7 +336,7 @@ router.get("/travel/file", isAuthenticated, async (req: Request, res: Response):
             return res.status(404).send(res.__("track.errors.travel-missing"));
         }
         const userId = (req.user as User).id;
-        if (travel.userId !== userId && !(travel.trackId && await canSeeRoute(userId, travel.trackId))) {
+        if (travel.userId !== userId && !(travel.trackId && await isPosted(travel.trackId))) {
             return res.status(403).send(res.__("track.errors.hidden"));
         }
         const filePath = travelFile(travel.id);
@@ -432,7 +432,8 @@ router.get("/travel/details", isAuthenticated, async (request: Request, response
         const travels = await prisma.travel.findMany({
             where: {
                 trackId: track.id,
-                vehicle
+                vehicle,
+                ...(await visibleTravels((request.user as User).id, track.id))
             },
             include: {
                 Track: {
@@ -495,6 +496,7 @@ router.get(
         where: {
           trackId: trackId,
           vehicle,
+          ...(await visibleTravels((request.user as User).id, trackId)),
         },
         _min: {
           time: true,
@@ -627,9 +629,11 @@ router.get("/", isAuthenticated, async (req: Request, res: Response): Promise<an
             include: {
                 tracks: {
                     include: {
+                        _count: { select: { posts: true } },
                         travels: {
                             where: { vehicle },
                             select: {
+                                userId: true,
                                 time: true,
                                 maxSpeed: true,
                                 averageSpeed: true
@@ -644,7 +648,8 @@ router.get("/", isAuthenticated, async (req: Request, res: Response): Promise<an
             return res.status(404).send(res.__("user.errors.missing"));
         }
 
-        const tracks = user.tracks.map(track => {
+        const tracks = user.tracks.map(({ _count, ...track }) => {
+            if (_count.posts === 0) track.travels = track.travels.filter((t) => t.userId === userId);
             if (track.travels.length === 0) {
                 return {
                     id: track.id,
@@ -727,7 +732,7 @@ router.get("/details", isAuthenticated, async (req: Request, res: Response): Pro
         });
 
         const overallBestTravel = await prisma.travel.findFirst({
-            where: { trackId: track.id, vehicle },
+            where: { trackId: track.id, vehicle, ...(await visibleTravels((req.user as User).id, track.id)) },
             orderBy: { time: "asc" },
             select: {
                 id: true,

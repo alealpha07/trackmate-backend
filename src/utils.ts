@@ -57,6 +57,15 @@ export async function canSeeRoute(userId: number, trackId: number): Promise<bool
     return visible > 0;
 }
 
+export async function isPosted(trackId: number): Promise<boolean> {
+    return (await prisma.post.count({ where: { trackId } })) > 0;
+}
+
+// other users' travels stay visible only while the track is posted
+export async function visibleTravels(userId: number, trackId: number): Promise<{ userId?: number }> {
+    return (await isPosted(trackId)) ? {} : { userId };
+}
+
 export async function deleteUserSessions(userId: number, keepSid?: string) {
     const sessions = await prisma.session.findMany({ select: { sid: true, data: true } });
     const sids = sessions

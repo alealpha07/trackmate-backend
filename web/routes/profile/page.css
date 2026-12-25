@@ -6,7 +6,7 @@
 .profile-head { display: flex; align-items: center; gap: 16px; margin: 12px 0; }
 .profile-head .avatar { width: 88px; height: 88px; border-radius: var(--radius); }
 .stats { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; color: var(--muted); font-weight: 700; }
-.stats .level { color: #f57c00; }
+.stats .level { color: var(--accent); }
 .stats a.friends { color: inherit; text-decoration: none; }
 .stats a.friends:hover { color: var(--primary-text); text-decoration: underline; }
 .bio { margin: 0 0 16px; color: var(--muted); white-space: pre-line; }

@@ -14,7 +14,7 @@
 .chip:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 .chart { position: relative; height: 240px; }
-.chart .no-data { display: grid; place-items: center; height: 100%; margin: 0; color: #f57c00; }
+.chart .no-data { display: grid; place-items: center; height: 100%; margin: 0; color: var(--accent); }
 
 .speed-map-section select { margin-bottom: 8px; }
 .speed-map-frame { position: relative; height: 220px; }

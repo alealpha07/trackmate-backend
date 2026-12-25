@@ -60,7 +60,9 @@ function renderView(name: string) {
         ...(extras ? [extras] : []),
         ...entries.map((url) => `<script type="module" src="${url}"></script>`),
     ];
+    // filled per request, so the cached page serves every language
     return layout({
+        lang: "{{lang}}",
         title: titleTag ? `TrackMate · ${titleTag[1].trim()}` : "TrackMate",
         head: head.map((line) => `\n    ${line}`).join(""),
         body: body.trim(),
@@ -69,8 +71,7 @@ function renderView(name: string) {
 
 const rendered = new Map<string, string>();
 
-export function view(name: string) {
-    if (!CACHE) return renderView(name);
-    if (!rendered.has(name)) rendered.set(name, renderView(name));
-    return rendered.get(name)!;
+export function view(name: string, lang: string) {
+    if (!rendered.has(name) || !CACHE) rendered.set(name, renderView(name));
+    return rendered.get(name)!.replace("{{lang}}", lang);
 }

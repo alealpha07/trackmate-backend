@@ -1,9 +1,9 @@
 .level-title { margin: 8px 0 16px; color: var(--muted); font-size: 1.35rem; font-weight: 700; text-align: center; }
 .level-steps { display: flex; align-items: center; justify-content: center; }
-/* the app's grey, which also reads on dark */
+/* the app's grey, which also reads on dark; dark text keeps the number readable on light */
 .level-steps { --level-next: color-mix(in srgb, var(--muted) 45%, var(--bg)); }
 .level-circle { display: grid; place-items: center; flex: none; width: 80px; height: 80px; border-radius: 50%;
-                background: var(--level-next); color: #fff; font-size: 1.6rem; font-weight: 700; }
+                background: var(--level-next); color: var(--text); font-size: 1.6rem; font-weight: 700; }
 .level-bar { flex: 0 1 40px; height: 6px; background: var(--level-next); }
 .level-circle.reached, .level-bar.reached, .level-bar.lead { background: var(--primary); }
 .level-circle.reached { color: var(--on-primary); }

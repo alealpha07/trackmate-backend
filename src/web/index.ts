@@ -45,7 +45,7 @@ const licence = (file: string) => (request: Request, response: Response) =>
 const router = express.Router();
 
 for (const name of findPages()) {
-    router.get(ROOT_PAGES.has(name) ? `/${name}` : `/web/${name}`, access(name), (request, response) => response.type("html").send(view(name)));
+    router.get(ROOT_PAGES.has(name) ? `/${name}` : `/web/${name}`, access(name), (request, response) => response.type("html").send(view(name, response.getLocale())));
 }
 router.use("/web/lib", assets(path.join(ROOT, "web", "lib")));
 router.use("/web", assets(ROUTES));

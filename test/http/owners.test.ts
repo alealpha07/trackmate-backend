@@ -94,6 +94,37 @@ describe("someone else's post", () => {
     });
 });
 
+describe("travels on a track that is no longer posted", () => {
+    test("are visible only to whoever recorded them", async () => {
+        const host = await signIn(app, "host");
+        const rider = await signIn(app, "rider");
+        const trackId = (await createTrack(host.user.id, "BICYCLE", "Old loop")).id;
+        writeFile(trackFile(trackId), trackJson());
+        await createPost(trackId, "Old", "Was shared");
+        const hostTravel = await createTravel(host.user.id, trackId, 500);
+        const riderTravel = await createTravel(rider.user.id, trackId, 700);
+        writeFile(travelFile(hostTravel.id), trackJson());
+        writeFile(travelFile(riderTravel.id), trackJson());
+
+        await rider.agent.get("/track/travel/file").query({ id: hostTravel.id }).expect(200);
+        await prisma.post.deleteMany({ where: { trackId } });
+
+        const hidden = text("en", "track.errors.hidden");
+        for (const [agent, own, others] of [[rider.agent, riderTravel, hostTravel], [host.agent, hostTravel, riderTravel]] as const) {
+            const travels = await agent.get("/track/travel/details").query({ id: trackId }).expect(200);
+            expect(travels.body.map((travel: { id: number }) => travel.id)).toEqual([own.id]);
+            const leaderboard = await agent.get("/track/leaderboard").query({ id: trackId }).expect(200);
+            expect(leaderboard.body.map((entry: { userId: number }) => entry.userId)).toEqual([own.userId]);
+            const details = await agent.get("/track/details").query({ id: trackId }).expect(200);
+            expect(details.body.overallBest.id).toBe(own.id);
+            await agent.get("/track/travel/file").query({ id: own.id }).expect(200);
+            await agent.get("/track/travel/file").query({ id: others.id }).expect(403, hidden);
+        }
+        const tracks = await host.agent.get("/track").expect(200);
+        expect(tracks.body.find((track: { id: number }) => track.id === trackId)).toMatchObject({ travelCount: 1, bestTime: 500 });
+    });
+});
+
 describe("other people's data", () => {
     test("quests can't be collected by someone else", async () => {
         await other.put("/quest").send({ id: questId }).expect(404, text("en", "quest.errors.missing"));

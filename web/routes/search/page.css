@@ -1,6 +1,6 @@
 .search-page form { margin-bottom: 16px; }
 .search-page input[type=search] { border: 2px solid var(--primary-light); border-radius: var(--radius); background: var(--surface); }
-.search-page input[type=search]:focus { border: 2px solid #f57c00; padding-bottom: 12px; }
+.search-page input[type=search]:focus { border: 2px solid var(--accent); padding-bottom: 12px; }
 .search-message:empty { display: none; }
 .search-results { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .post-result { display: grid; gap: 8px; }

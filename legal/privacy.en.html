@@ -5,11 +5,11 @@
         <h2>What data is processed</h2>
         <ul>
             <li><strong>Account:</strong> your username, your password (stored only as a hash, never readable), your bio, your profile picture, your level and experience, the vehicles you choose and the date you accepted the terms. TrackMate doesn't ask for your email, name or phone number.</li>
-            <li><strong>Tracks and travels:</strong> the routes you plan or save, and the GPS positions recorded while you record or navigate a track. Your location is used only while you record or navigate, or when you center the map on yourself, and only after you allow it.</li>
+            <li><strong>Tracks and travels:</strong> the routes you plan or save, and the GPS positions recorded while you record or navigate a track. Your location is used only while you record or navigate, when you center the map on yourself, or when you open the route planner on the website, which asks for it to use as the starting point. It is used only after you allow it. A recording is saved only if you choose to save it. A navigation you finish is saved automatically as a travel, with its GPS trace, while one you stop early is not saved. You can delete any travel.</li>
             <li><strong>Posts and friends:</strong> the posts you publish with their photos, likes, saved posts, friends and friend requests, and your quests.</li>
             <li><strong>Technical data:</strong> a session cookie that keeps you logged in, your language, and the server's access logs (IP address, date and time, requested page, status code and browser user agent).</li>
         </ul>
-        <p>The app and the web page also keep your theme, language, map style and recently loaded map tiles on your device. They never leave it.</p>
+        <p>Only a username and a password are needed to create an account, and TrackMate can't create one without them. Everything else is optional.</p>
 
         <h2>Why, and on what legal basis</h2>
         <ul>
@@ -18,6 +18,15 @@
             <li>To remove content reported as illegal: our legitimate interest and legal obligations, Art. 6(1)(c) and (f) GDPR.</li>
         </ul>
         <p>There is no advertising, no analytics, no profiling and no sale of data. The only cookie is the session cookie, which is needed to log in.</p>
+
+        <h2>Cookies and storage on your device</h2>
+        <p>TrackMate uses no tracking cookies. It stores only what it needs to work or what you choose, so no consent is asked:</p>
+        <ul>
+            <li><strong>Session cookie</strong> (<code>connect.sid</code>): keeps you logged in. It is set when you log in and expires when you log out, or 30 days after you last used TrackMate.</li>
+            <li><strong>On the website</strong>, in your browser's storage: your theme (<code>trackmate.theme</code>), language (<code>trackmate.language</code>) and map style (<code>trackmate.mapStyle</code>), and, for a moment, a confirmation message (<code>trackmate.flash</code>).</li>
+            <li><strong>In the app:</strong> the login session, stored encrypted; your theme, map style, vehicle and voice settings; a recording or navigation in progress, until it is saved or discarded; recently loaded map tiles and recent server responses, so the app also works offline.</li>
+        </ul>
+        <p>Apart from the session cookie, which is sent only to the TrackMate server, these data never leave your device.</p>
 
         <h2>Who can see your data</h2>
         <ul>
@@ -29,9 +38,9 @@
 
         <h2>Hosting and other services</h2>
         <ul>
-            <li><strong>Hosting:</strong> the server runs in a data center in Germany operated by Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany, under a data processing agreement (Art. 28 GDPR). Access logs are deleted after 14 days at most, unless they are needed to investigate a specific security incident.</li>
+            <li><strong>Hosting:</strong> the server runs in a data center in Germany operated by Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany, under a data processing agreement (Art. 28 GDPR). Access logs are deleted after 14 days at most, unless they are needed to investigate a specific security incident. The server is backed up every day, and Hetzner keeps only the last 7 backups.</li>
             <li><strong>Map tiles:</strong> the app and the web page load the map images straight from Stadia Maps, Inc. (USA). Your device sends them its IP address and the map area you are looking at. Stadia keeps its server logs for about 14 days, and transfers outside the EU rely on the European Commission's Standard Contractual Clauses. See the <a href="https://stadiamaps.com/privacy-policy/" target="_blank" rel="noopener">Stadia Maps privacy policy</a>.</li>
-            <li><strong>Search, routes and elevation:</strong> when you search for a place or plan a route, the TrackMate server, not your device, sends the search text, the coordinates or the map area to Stadia Maps and Photon by komoot GmbH (place search), the Overpass API run by NextGIS OÜ (Estonia) or FOSSGIS e.V. (Germany) (map data), Valhalla on the FOSSGIS e.V. server (turn-by-turn directions) and the Copernicus elevation data on Amazon Web Services. These requests contain neither your IP address nor your username.</li>
+            <li><strong>Search, routes and elevation:</strong> when you search for a place or plan a route, the TrackMate server, not your device, sends the search text, the coordinates or the map area to Stadia Maps and Photon by komoot GmbH (place search), the Overpass API run by NextGIS OÜ (Estonia) or FOSSGIS e.V. (Germany) (map data), Valhalla on the FOSSGIS e.V. server (turn-by-turn directions) and the Copernicus elevation data on Amazon Web Services. These requests contain neither your IP address nor your username. To answer repeated searches faster, the server keeps the search text, the map area rounded to about 1 km and the results in memory for up to 24 hours, with no link to you.</li>
             <li><strong>Location on Android:</strong> the app reads your position through the location service of Google Play services on your phone. Google processes that under its own <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>.</li>
             <li>Fonts and the map library are served by the TrackMate server, so your browser doesn't contact Google Fonts or other content networks.</li>
         </ul>
@@ -41,6 +50,8 @@
             <li>Your account, tracks, travels and posts: until you delete them or your account.</li>
             <li>The session: until you log out, or 30 days after you last used TrackMate.</li>
             <li>Access logs: 14 days at most.</li>
+            <li>Backups: data you delete disappears from the backups within 7 days.</li>
+            <li>Place searches kept in memory: 24 hours at most.</li>
             <li>Emails you send: as long as needed to answer them.</li>
         </ul>
 

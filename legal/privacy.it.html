@@ -5,11 +5,11 @@
         <h2>Quali dati vengono trattati</h2>
         <ul>
             <li><strong>Account:</strong> il nome utente, la password (salvata solo come hash, mai leggibile), la bio, l'immagine del profilo, il livello e l'esperienza, i veicoli che scegli e la data in cui hai accettato i termini. TrackMate non chiede email, nome o numero di telefono.</li>
-            <li><strong>Percorsi e viaggi:</strong> i percorsi che pianifichi o salvi e le posizioni GPS registrate mentre registri o navighi un percorso. La posizione viene usata solo mentre registri o navighi, o quando centri la mappa su di te, e solo dopo che l'hai consentito.</li>
+            <li><strong>Percorsi e viaggi:</strong> i percorsi che pianifichi o salvi e le posizioni GPS registrate mentre registri o navighi un percorso. La posizione viene usata solo mentre registri o navighi, quando centri la mappa su di te o quando apri la pianificazione del percorso sul sito, che la chiede per usarla come punto di partenza. Viene usata solo dopo che l'hai consentito. Una registrazione viene salvata solo se scegli di salvarla. Una navigazione che porti a termine viene salvata automaticamente come viaggio, con la sua traccia GPS, mentre una che interrompi prima non viene salvata. Puoi eliminare qualsiasi viaggio.</li>
             <li><strong>Post e amici:</strong> i post che pubblichi con le loro foto, i mi piace, i post salvati, gli amici e le richieste di amicizia, e le tue missioni.</li>
             <li><strong>Dati tecnici:</strong> un cookie di sessione che ti mantiene connesso, la tua lingua e i log di accesso del server (indirizzo IP, data e ora, pagina richiesta, codice di stato e user agent del browser).</li>
         </ul>
-        <p>L'app e la pagina web conservano anche il tema, la lingua, lo stile della mappa e le porzioni di mappa caricate di recente sul tuo dispositivo. Questi dati non lo lasciano mai.</p>
+        <p>Per creare un account servono solo un nome utente e una password, e senza di essi TrackMate non può crearlo. Tutto il resto è facoltativo.</p>
 
         <h2>Perché e su quale base giuridica</h2>
         <ul>
@@ -18,6 +18,15 @@
             <li>Per rimuovere contenuti segnalati come illeciti: il nostro legittimo interesse e gli obblighi di legge, art. 6(1)(c) e (f) GDPR.</li>
         </ul>
         <p>Non ci sono pubblicità, statistiche, profilazione né vendita di dati. L'unico cookie è quello di sessione, necessario per accedere.</p>
+
+        <h2>Cookie e dati salvati sul dispositivo</h2>
+        <p>TrackMate non usa cookie di tracciamento. Salva solo ciò che serve per funzionare o che scegli tu, quindi non viene chiesto alcun consenso:</p>
+        <ul>
+            <li><strong>Cookie di sessione</strong> (<code>connect.sid</code>): ti mantiene connesso. Viene impostato quando accedi e scade quando esci, o 30 giorni dopo l'ultimo utilizzo di TrackMate.</li>
+            <li><strong>Sul sito</strong>, nella memoria del browser: il tema (<code>trackmate.theme</code>), la lingua (<code>trackmate.language</code>) e lo stile della mappa (<code>trackmate.mapStyle</code>) e, per un attimo, un messaggio di conferma (<code>trackmate.flash</code>).</li>
+            <li><strong>Nell'app:</strong> la sessione di accesso, salvata cifrata; le impostazioni di tema, stile della mappa, veicolo e voce; una registrazione o navigazione in corso, finché non viene salvata o scartata; le porzioni di mappa caricate di recente e le risposte recenti del server, perché l'app funzioni anche offline.</li>
+        </ul>
+        <p>A parte il cookie di sessione, che viene inviato solo al server di TrackMate, questi dati non lasciano mai il tuo dispositivo.</p>
 
         <h2>Chi può vedere i tuoi dati</h2>
         <ul>
@@ -29,9 +38,9 @@
 
         <h2>Hosting e altri servizi</h2>
         <ul>
-            <li><strong>Hosting:</strong> il server si trova in un data center in Germania gestito da Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germania, con un accordo sul trattamento dei dati (art. 28 GDPR). I log di accesso vengono cancellati al massimo dopo 14 giorni, salvo quando servono per indagare su uno specifico incidente di sicurezza.</li>
+            <li><strong>Hosting:</strong> il server si trova in un data center in Germania gestito da Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germania, con un accordo sul trattamento dei dati (art. 28 GDPR). I log di accesso vengono cancellati al massimo dopo 14 giorni, salvo quando servono per indagare su uno specifico incidente di sicurezza. Del server viene fatto un backup ogni giorno, e Hetzner conserva solo gli ultimi 7.</li>
             <li><strong>Mappa:</strong> l'app e la pagina web caricano le immagini della mappa direttamente da Stadia Maps, Inc. (USA). Il tuo dispositivo invia loro il suo indirizzo IP e la zona della mappa che stai guardando. Stadia conserva i log del server per circa 14 giorni, e i trasferimenti fuori dall'UE si basano sulle clausole contrattuali standard della Commissione europea. Vedi l'<a href="https://stadiamaps.com/privacy-policy/" target="_blank" rel="noopener">informativa sulla privacy di Stadia Maps</a>.</li>
-            <li><strong>Ricerca, percorsi e altitudine:</strong> quando cerchi un luogo o pianifichi un percorso, è il server di TrackMate, non il tuo dispositivo, a inviare il testo della ricerca, le coordinate o la zona della mappa a Stadia Maps e Photon di komoot GmbH (ricerca dei luoghi), all'API Overpass gestita da NextGIS OÜ (Estonia) o da FOSSGIS e.V. (Germania) (dati della mappa), a Valhalla sul server di FOSSGIS e.V. (indicazioni passo passo) e ai dati di altitudine Copernicus su Amazon Web Services. Queste richieste non contengono né il tuo indirizzo IP né il tuo nome utente.</li>
+            <li><strong>Ricerca, percorsi e altitudine:</strong> quando cerchi un luogo o pianifichi un percorso, è il server di TrackMate, non il tuo dispositivo, a inviare il testo della ricerca, le coordinate o la zona della mappa a Stadia Maps e Photon di komoot GmbH (ricerca dei luoghi), all'API Overpass gestita da NextGIS OÜ (Estonia) o da FOSSGIS e.V. (Germania) (dati della mappa), a Valhalla sul server di FOSSGIS e.V. (indicazioni passo passo) e ai dati di altitudine Copernicus su Amazon Web Services. Queste richieste non contengono né il tuo indirizzo IP né il tuo nome utente. Per rispondere più in fretta alle ricerche ripetute, il server conserva in memoria il testo della ricerca, la zona della mappa arrotondata a circa 1 km e i risultati per al massimo 24 ore, senza alcun collegamento con te.</li>
             <li><strong>Posizione su Android:</strong> l'app legge la tua posizione tramite il servizio di localizzazione di Google Play services sul telefono. Google tratta questi dati secondo la propria <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">informativa sulla privacy</a>.</li>
             <li>I font e la libreria della mappa sono serviti dal server di TrackMate, quindi il browser non contatta Google Fonts o altre reti di contenuti.</li>
         </ul>
@@ -41,6 +50,8 @@
             <li>Account, percorsi, viaggi e post: finché non li elimini o non elimini l'account.</li>
             <li>La sessione: finché non esci, o 30 giorni dopo l'ultimo utilizzo di TrackMate.</li>
             <li>Log di accesso: al massimo 14 giorni.</li>
+            <li>Backup: i dati che elimini spariscono dai backup entro 7 giorni.</li>
+            <li>Ricerche dei luoghi conservate in memoria: al massimo 24 ore.</li>
             <li>Email che invii: per il tempo necessario a rispondere.</li>
         </ul>
 
